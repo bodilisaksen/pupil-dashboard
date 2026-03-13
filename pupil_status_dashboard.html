@@ -72,6 +72,18 @@ select{font-size:12px;padding:5px 10px;border:1px solid #d0cfc8;border-radius:6p
 .compare-note{font-size:10px;color:#999;font-style:italic;margin-top:6px;padding-top:6px;border-top:1px solid #f0efe8;line-height:1.5}
 .map-note{font-size:9px;color:#bbb;padding:0 14px 4px;flex-shrink:0;line-height:1.4}
 .tooltip{position:fixed;background:rgba(15,15,12,.88);color:#fff;font-size:11px;padding:6px 10px;border-radius:6px;pointer-events:none;z-index:999;display:none;max-width:230px;line-height:1.6}
+
+.year-tabs{display:flex;border:1px solid #d0cfc8;border-radius:7px;overflow:hidden;background:#faf9f6}
+.yt{font-size:12px;padding:5px 11px;border:none;background:transparent;color:#666;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.yt:not(:last-child){border-right:1px solid #d0cfc8}
+.yt.active{background:#7B3F9E;color:#fff}
+.yt:not(.active):hover{background:#f0eff8}
+.sc-compare{margin-top:5px;display:flex;flex-direction:column;gap:3px}
+.sc-compare-row{display:flex;align-items:center;gap:4px;font-size:10px}
+.sc-compare-label{width:54px;flex-shrink:0;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-compare-bar-wrap{flex:1;height:5px;background:#f0efe8;border-radius:3px;overflow:hidden}
+.sc-compare-bar{display:block;height:100%;border-radius:3px}
+.sc-compare-num{width:34px;text-align:right;color:#555;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -82,11 +94,11 @@ select{font-size:12px;padding:5px 10px;border:1px solid #d0cfc8;border-radius:6p
     <div class="topbar-sub">154 local authorities · DfE Explore Education Statistics</div>
   </div>
   <div class="controls">
-    <select id="yearSel">
-      <option value="202425">2024–25</option>
-      <option value="202324">2023–24</option>
-      <option value="202223">2022–23</option>
-    </select>
+    <div class="year-tabs" id="yearTabs">
+      <button class="yt active" data-year="202425">2024–25</button>
+      <button class="yt" data-year="202324">2023–24</button>
+      <button class="yt" data-year="202223">2022–23</button>
+    </div>
     <label class="tog-wrap">
       <span class="tog"><input type="checkbox" id="mfeTog"><span class="tog-sl"></span></span>
       MfE residual method
@@ -296,13 +308,29 @@ function renderDrill(){
     {label:"Home educated (EHE)",val:ehe,unit:" /100",nat:natEhe.ehe_rate,prev:prevD?.ehe_rate,c:"#185FA5",ng:false},
     {label:"Missing from ed.",val:cme,unit:" /100",nat:natCme.cme_rate,prev:prevD?.cme_rate,c:"#A32D2D",ng:true},
   ];
-  document.getElementById("statusGrid").innerHTML=cards.map(c=>`
-    <div class="status-card" style="border-color:${c.c}40">
+  document.getElementById("statusGrid").innerHTML=cards.map(c=>{
+    const scaleMax=c.val!=null&&c.nat!=null?Math.max(c.val,c.nat)*1.5:Math.max(c.val||0,c.nat||0,1)*1.5;
+    const laBar=c.val!=null&&scaleMax>0?Math.min(100,c.val/scaleMax*100).toFixed(1):0;
+    const natBar=c.nat!=null&&scaleMax>0?Math.min(100,c.nat/scaleMax*100).toFixed(1):0;
+    const laLabel=selLA?(selLA.split(" ").slice(0,2).join(" ")):"LA";
+    const showCompare=selLA&&c.val!=null&&c.nat!=null;
+    return`<div class="status-card" style="border-color:${c.c}40">
       <div class="sc-label" style="color:${c.c}">${c.label}</div>
       <div class="sc-val" style="color:${c.c}">${c.val!=null?c.val.toFixed(1)+c.unit:"—"}</div>
-      <div class="sc-nat">England: ${c.nat!=null?c.nat.toFixed(1)+c.unit:"—"}</div>
+      ${showCompare?`<div class="sc-compare">
+        <div class="sc-compare-row">
+          <span class="sc-compare-label" title="${selLA}">${laLabel}</span>
+          <span class="sc-compare-bar-wrap"><span class="sc-compare-bar" style="width:${laBar}%;background:${c.c}99"></span></span>
+          <span class="sc-compare-num">${c.val.toFixed(1)}${c.unit}</span>
+        </div>
+        <div class="sc-compare-row">
+          <span class="sc-compare-label">England</span>
+          <span class="sc-compare-bar-wrap"><span class="sc-compare-bar" style="width:${natBar}%;background:#bbb"></span></span>
+          <span class="sc-compare-num">${c.nat.toFixed(1)}${c.unit}</span>
+        </div>
+      </div>`:`<div class="sc-nat">England: ${c.nat!=null?c.nat.toFixed(1)+c.unit:"—"}</div>`}
       ${delta(c.val,c.prev,c.ng)}
-    </div>`).join("");
+    </div>`;}).join("");
 
   // Absence reasons
   if(yr){
@@ -326,11 +354,28 @@ function renderDrill(){
   }
 
   function buildReasons(elId,reasons,colors){
-    const sorted=Object.entries(reasons||{}).sort((a,b)=>b[1]-a[1]);
-    if(!sorted.length){document.getElementById(elId).innerHTML=`<div style="font-size:11px;color:#aaa">No breakdown available</div>`;return;}
-    document.getElementById(elId).innerHTML=sorted.map(([label,pct],i)=>`
-      <div class="reason-row"><span class="reason-label">${label}</span><span class="reason-pct">${Math.round(pct)}%</span></div>
-      <div class="reason-bar-wrap"><div class="reason-bar" style="width:${pct}%;background:${colors[i%colors.length]}"></div></div>`).join("");
+    const all=Object.entries(reasons||{}).sort((a,b)=>b[1]-a[1]);
+    if(!all.length){document.getElementById(elId).innerHTML=`<div style="font-size:11px;color:#aaa">No breakdown available</div>`;return;}
+    const THRESH=3,MAX_SLICES=7;
+    let main=[],otherSum=0;
+    all.forEach(([lbl,pct])=>{if(pct>=THRESH&&main.length<MAX_SLICES)main.push([lbl,pct]);else otherSum+=pct;});
+    if(otherSum>0.5){const oi=main.findIndex(([l])=>l==="Other");if(oi>=0)main[oi][1]+=otherSum;else main.push(["Other",otherSum]);}
+    const canvasId=elId+"Canvas",chartKey=elId+"Chart";
+    document.getElementById(elId).innerHTML=`<div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="flex-shrink:0;width:100px;height:100px"><canvas id="${canvasId}" width="100" height="100"></canvas></div>
+      <div style="flex:1;font-size:10px;line-height:1.75">${main.map(([lbl,pct],i)=>`
+        <div style="display:flex;align-items:center;gap:4px">
+          <span style="width:8px;height:8px;border-radius:2px;background:${colors[i%colors.length]};flex-shrink:0;display:inline-block"></span>
+          <span style="flex:1;color:#555;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" title="${lbl}">${lbl}</span>
+          <span style="font-weight:500;color:#333;flex-shrink:0">${pct<1?pct.toFixed(1):Math.round(pct)}%</span>
+        </div>`).join("")}
+      </div></div>`;
+    if(charts[chartKey]){charts[chartKey].destroy();delete charts[chartKey];}
+    charts[chartKey]=new Chart(document.getElementById(canvasId),{
+      type:"doughnut",
+      data:{labels:main.map(([l])=>l),datasets:[{data:main.map(([,v])=>v),backgroundColor:main.map((_,i)=>colors[i%colors.length]),borderWidth:1.5,borderColor:"#fff"}]},
+      options:{responsive:false,cutout:"60%",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed.toFixed(0)}%`}}},animation:{duration:250}}
+    });
   }
   buildReasons("eheContent",la?la.ehe_reasons:RAW.ehe_reasons_nat,["#185FA5","#378ADD","#85B7EB","#1D9E75","#5DCAA5","#7F77DD","#888","#aaa"]);
   buildReasons("cmeContent",la?la.cme_reasons:RAW.cme_reasons_nat,["#A32D2D","#E24B4A","#F09595","#D85A30","#BA7517","#888","#aaa"]);
@@ -378,7 +423,14 @@ function renderTrends(){
   mkChart("c4",YRS_EHE.map(y=>la?.years[y]?.cme_rate??RAW.national_cme[y]?.cme_rate??null),YRS_EHE.map(y=>RAW.national_cme[y]?.cme_rate??null),YRS_EL,"#A32D2D","");
 }
 
-document.getElementById("yearSel").addEventListener("change",e=>{selYear=e.target.value;drawMap();renderDrill();renderTrends();});
+document.querySelectorAll(".yt").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".yt").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    selYear=btn.dataset.year;
+    drawMap();renderDrill();
+  });
+});
 document.getElementById("mfeTog").addEventListener("change",e=>{mfeRes=e.target.checked;renderDrill();});
 document.querySelectorAll(".mt").forEach(el=>{
   el.addEventListener("click",()=>{
@@ -390,16 +442,19 @@ document.querySelectorAll(".mt").forEach(el=>{
 });
 
 (async function init(){
-  try{
-    const url=new URL("https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_May_2024_UK_BGC/FeatureServer/0/query");
-    url.searchParams.set("where","LAD24CD LIKE 'E%'");
-    url.searchParams.set("outFields","LAD24NM");
-    url.searchParams.set("outSR","4326");
-    url.searchParams.set("f","geojson");
-    const resp=await fetch(url);
-    const data=await resp.json();
-    geoFeatures=data.features;
-  }catch(err){console.error("Failed to load LA boundaries:",err);}
+  const SOURCES=[
+    "la_boundaries_england.geojson",
+    (()=>{const u=new URL("https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_May_2024_Boundaries_UK_BGC/FeatureServer/0/query");u.searchParams.set("where","LAD24CD LIKE 'E%'");u.searchParams.set("outFields","LAD24NM");u.searchParams.set("outSR","4326");u.searchParams.set("resultRecordCount","2000");u.searchParams.set("f","geojson");return u.toString();})(),
+  ];
+  for(const src of SOURCES){
+    try{
+      const resp=await Promise.race([fetch(src),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
+      if(!resp.ok) throw new Error("HTTP "+resp.status);
+      const data=await resp.json();
+      const feats=data.features||[];
+      if(feats.length>50){geoFeatures=feats;break;}
+    }catch(err){console.warn("Boundary source failed:",src,err.message);}
+  }
   drawMap();renderDrill();renderTrends();
 })();
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawMap,150);});
