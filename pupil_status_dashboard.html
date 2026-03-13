@@ -330,7 +330,7 @@ function renderDrill(){
   document.getElementById("personGrid").innerHTML = svgParts.join('');
   // Narrative
   const locName = selLA || "England";
-  const pluralise = (n, word) => `<b>${n}</b> ${n===1?word:word+'s'}`;
+  const pluralise = (n, word) => `<b>${n}</b> ${n===1?word:(word==="child"?"children":word+"s")}`;
   const parts = [];
   if(nAbs>0)  parts.push(pluralise(nAbs,"child")+" absent");
   if(nEhe>0)  parts.push(pluralise(nEhe,"child")+" home educated");
