@@ -84,6 +84,10 @@ select{font-size:12px;padding:5px 10px;border:1px solid #d0cfc8;border-radius:6p
 .sc-compare-bar-wrap{flex:1;height:5px;background:#f0efe8;border-radius:3px;overflow:hidden}
 .sc-compare-bar{display:block;height:100%;border-radius:3px}
 .sc-compare-num{width:34px;text-align:right;color:#555;flex-shrink:0}
+
+.person-grid-wrap{margin:8px 0 12px}
+.person-narrative{font-size:12px;color:#444;line-height:1.65;margin-top:10px;padding:9px 12px;background:#f8f7f2;border-radius:7px;border-left:3px solid #ccc}
+.person-narrative b{color:#1a1a18}
 </style>
 </head>
 <body>
@@ -111,7 +115,8 @@ select{font-size:12px;padding:5px 10px;border:1px solid #d0cfc8;border-radius:6p
   <div class="panel-map">
     <div class="panel-title">Map</div>
     <div class="metric-tabs" id="metricTabs">
-      <div class="mt active" data-metric="absence_pct" data-color="#B05020">Absence %</div>
+      <div class="mt active" data-metric="not_in_school" data-color="#7B3F9E">Not in school</div>
+      <div class="mt" data-metric="absence_pct" data-color="#B05020">Absence %</div>
       <div class="mt" data-metric="pa_pct" data-color="#8040A0">Persistent abs.</div>
       <div class="mt" data-metric="ehe_rate" data-color="#185FA5">Home ed.</div>
       <div class="mt" data-metric="cme_rate" data-color="#A32D2D">Missing</div>
@@ -129,8 +134,8 @@ select{font-size:12px;padding:5px 10px;border:1px solid #d0cfc8;border-radius:6p
     <div class="la-header">
       <div class="la-name" id="laName">England average</div>
       <div class="la-meta" id="laMeta">Click any local authority on the map to drill down.</div>
-      <div class="stacked-bar" id="stackBar"></div>
-      <div class="bar-legend" id="barLegend"></div>
+      <div class="person-grid-wrap" id="personGrid"></div>
+      <div class="person-narrative" id="personNarrative"></div>
     </div>
     <div class="status-grid" id="statusGrid"></div>
     <div class="detail-box">
@@ -200,15 +205,23 @@ const LA_NAME_FIX = {
 };
 function normName(n){ return LA_NAME_FIX[n] || n; }
 
-let selLA=null, selMetric='absence_pct', selYear='202425', mfeRes=false;
+let selLA=null, selMetric='not_in_school', selYear='202425', mfeRes=false;
 let charts={};
 
 const RAMPS = {
+  not_in_school:{stops:["#F5EEF8","#C99FD8","#8040A0","#4A1060","#1E0028"],mn:6,mx:18,unit:" /100"},
   absence_pct:{stops:["#FDE8D0","#F4A96A","#D06020","#8B3500","#4A1800"],mn:3,mx:13,unit:"%"},
   pa_pct:     {stops:["#F3EAF7","#C8A0D8","#8040A0","#4A1060","#1E0028"],mn:7,mx:24,unit:"%"},
   ehe_rate:   {stops:["#E6F1FB","#85B7EB","#185FA5","#0C447C","#042C53"],mn:0.4,mx:4.5,unit:" /100"},
   cme_rate:   {stops:["#FCEBEB","#F09595","#E24B4A","#A32D2D","#501313"],mn:0.1,mx:4.5,unit:" /100"},
 };
+
+function calcNotInSchool(yr, natEhe, natCme){
+  const ehe = (yr?.ehe_rate ?? natEhe?.ehe_rate) || 0;
+  const cme = (yr?.cme_rate ?? natCme?.cme_rate) || 0;
+  const abs = (yr?.absence_pct) || 0;
+  return ehe + cme + (100 - ehe - cme) * abs / 100;
+}
 
 function lerp(a,b,t){
   const ah=parseInt(a.slice(1),16),bh=parseInt(b.slice(1),16);
@@ -243,7 +256,9 @@ function drawMap(){
     const name=normName(rawName);
     const d=RAW.las[name];
     const yr=d?d.years[selYear]:null;
-    const val=yr?yr[selMetric]:null;
+    const val = selMetric==='not_in_school'
+      ? (yr ? calcNotInSchool(yr, RAW.national_ehe[selYear], RAW.national_cme[selYear]) : null)
+      : (yr ? yr[selMetric] : null);
     const dStr=pathGen(feat);
     if(!dStr) return;
     const el=document.createElementNS("http://www.w3.org/2000/svg","path");
@@ -254,7 +269,8 @@ function drawMap(){
     el.addEventListener("mousemove",e=>{
       const valStr=val!=null?val.toFixed(1)+r.unit:"n/a";
       const tt=document.getElementById("tt");
-      tt.innerHTML=`<strong>${name}</strong><br>${selMetric.replace(/_/g," ")}: ${valStr}`;
+      const metricLabel=selMetric==='not_in_school'?'Not in school':selMetric.replace(/_/g," ");
+      tt.innerHTML=`<strong>${name}</strong><br>${metricLabel}: ${valStr}`;
       tt.style.display="block";tt.style.left=(e.clientX+12)+"px";tt.style.top=(e.clientY-8)+"px";
     });
     el.addEventListener("mouseleave",()=>{document.getElementById("tt").style.display="none";});
@@ -283,15 +299,45 @@ function renderDrill(){
   const ehe=yr?.ehe_rate??natEhe.ehe_rate;
   const cme=yr?.cme_rate??natCme.cme_rate;
 
-  const segs=[
-    {l:"Attending",v:abs!=null?Math.max(0,100-abs):93.4,c:"#2E9E6E"},
-    {l:"Absent",v:abs??6.6,c:"#D06020"},
-    {l:"Home ed.",v:ehe!=null?Math.min(ehe,5):1.5,c:"#185FA5"},
-    {l:"CME",v:cme!=null?Math.min(cme,3):0.4,c:"#A32D2D"},
+  // ── Person icon grid ──────────────────────────────────────────────────
+  const eheV  = ehe  ?? natEhe.ehe_rate  ?? 0;
+  const cmeV  = cme  ?? natCme.cme_rate  ?? 0;
+  const absV  = abs  ?? natAbs.absence_pct ?? 0;
+  const absentV = (100 - eheV - cmeV) * absV / 100;
+  const inSchoolV = 100 - eheV - cmeV - absentV;
+  // Largest-remainder rounding to integers summing to 100
+  const rawVals = [inSchoolV, absentV, eheV, cmeV];
+  const floors = rawVals.map(Math.floor);
+  let deficit = 100 - floors.reduce((a,b)=>a+b, 0);
+  rawVals.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0])
+    .forEach(([,i])=>{ if(deficit>0){floors[i]++;deficit--;} });
+  const [nIn, nAbs, nEhe, nCme] = floors;
+  const cats = [
+    {n:nIn,  c:"#2E9E6E", label:"in school"},
+    {n:nAbs, c:"#D06020", label:"absent"},
+    {n:nEhe, c:"#185FA5", label:"home educated"},
+    {n:nCme, c:"#A32D2D", label:"missing from education"},
   ];
-  const tot=segs.reduce((s,x)=>s+x.v,0);
-  document.getElementById("stackBar").innerHTML=segs.map(s=>`<div class="sb-seg" style="flex:${s.v/tot};background:${s.c}" title="${s.l}: ${s.v.toFixed(1)}"></div>`).join("");
-  document.getElementById("barLegend").innerHTML=segs.map(s=>`<div class="bl"><span class="bl-dot" style="background:${s.c}"></span>${s.l}</div>`).join("");
+  // Build SVG: 10×10 grid of person silhouettes
+  const CW=20, CH=24, COLS=10;
+  const persons = cats.flatMap(({n,c})=>Array(n).fill(c));
+  let svgParts = [`<svg width="${COLS*CW}" height="${COLS*CH}" viewBox="0 0 ${COLS*CW} ${COLS*CH}" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="p" viewBox="0 0 10 13"><circle cx="5" cy="3" r="2.6"/><path d="M0.5,12.5 C0.5,7.5 9.5,7.5 9.5,12.5 Z"/></symbol></defs>`];
+  persons.forEach((color, i) => {
+    const col=i%COLS, row=Math.floor(i/COLS);
+    svgParts.push(`<use href="#p" x="${col*CW+2}" y="${row*CH+2}" width="16" height="20" fill="${color}"/>`);
+  });
+  svgParts.push('</svg>');
+  document.getElementById("personGrid").innerHTML = svgParts.join('');
+  // Narrative
+  const locName = selLA || "England";
+  const pluralise = (n, word) => `<b>${n}</b> ${n===1?word:word+'s'}`;
+  const parts = [];
+  if(nAbs>0)  parts.push(pluralise(nAbs,"child")+" absent");
+  if(nEhe>0)  parts.push(pluralise(nEhe,"child")+" home educated");
+  if(nCme>0)  parts.push(pluralise(nCme,"child")+" missing from education");
+  const lastPart = parts.length>1 ? parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1] : parts[0]||"";
+  document.getElementById("personNarrative").innerHTML =
+    `On a typical day in <b>${locName}</b>, ${pluralise(nIn,"child")} ${nIn===1?"is":"are"} in school${parts.length?", and "+lastPart:""}.`;
 
   const prevYr=selYear==="202425"?"202324":selYear==="202324"?"202223":null;
   const prevD=prevYr&&la?la.years[prevYr]:null;
@@ -440,6 +486,9 @@ document.querySelectorAll(".mt").forEach(el=>{
     drawMap();
   });
 });
+
+// Style the initially active metric tab
+(()=>{ const t=document.querySelector('.mt.active'); if(t){t.style.background=t.dataset.color;t.style.color='#fff';t.style.borderColor=t.dataset.color;} })();
 
 (async function init(){
   const SOURCES=[
