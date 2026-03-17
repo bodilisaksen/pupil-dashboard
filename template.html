@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where are England's children?</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F9F8F4;--card:#fff;--border:#E8E6DF;--text:#1A1A18;--muted:#6B6B65;
+  --absent:#D97706;--pa:#DC2626;--ehe:#2563EB;--cme:#991B1B;--inschool:#059669;
+  --accent:#7B3F9E;--max:720px;--r:12px;
+}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:28px 16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+
+/* ── Header ── */
+#hdr{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#hdr .ttl{font-size:14px;font-weight:700;flex:1;min-width:150px;line-height:1.3}
+#hdr .ttl span{color:var(--muted);font-weight:400;font-size:11px;display:block;margin-top:1px}
+.ytabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg)}
+.ytab{font-size:12px;padding:6px 12px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:background .1s,color .1s;white-space:nowrap}
+.ytab:not(:last-child){border-right:1px solid var(--border)}
+.ytab.on{background:var(--accent);color:#fff}
+.ytab:not(.on):hover{background:#f0eff8}
+
+
+/* ── Hero ── */
+#hero{background:var(--card);border-bottom:1px solid var(--border)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.hero-h{font-size:clamp(24px,6vw,40px);font-weight:800;line-height:1.15;margin-bottom:20px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat-chip{border-radius:10px;padding:14px 10px;text-align:center;border:1.5px solid currentColor}
+.stat-chip .n{font-size:clamp(16px,4vw,24px);font-weight:800;line-height:1.1;display:block}
+.stat-chip .lbl{font-size:10px;opacity:.85;margin-top:4px;line-height:1.35}
+.chip-a{color:var(--absent);background:#FEF3C7}
+.chip-e{color:var(--ehe);background:#EFF6FF}
+.chip-c{color:var(--cme);background:#FEF2F2}
+.hero-tot{font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:18px}
+.hero-tot strong{color:var(--text)}
+.delta-up{color:#DC2626;font-size:10px;font-weight:700;background:#FEF2F2;padding:1px 5px;border-radius:4px;display:inline-block;margin-top:3px}
+.delta-dn{color:#059669;font-size:10px;font-weight:700;background:#F0FDF4;padding:1px 5px;border-radius:4px;display:inline-block;margin-top:3px}
+
+/* Proportion bar */
+.pbar{height:28px;border-radius:8px;overflow:hidden;display:flex;margin-bottom:8px}
+.pseg{height:100%}
+.pleg{display:flex;flex-wrap:wrap;gap:5px 14px}
+.pli{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pld{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ── Section ── */
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.sec-h{font-size:20px;font-weight:700;margin-bottom:14px;line-height:1.25}
+
+/* ── Waffle ── */
+#waffle-sec{background:var(--bg)}
+.waffle-svg{display:block;width:100%;max-width:380px}
+
+/* ── Callouts ── */
+.callout{border-radius:10px;padding:16px;margin-bottom:16px}
+.callout-pa{background:#FEF2F2;border:1.5px solid #FECACA}
+.callout-ehe{background:#EFF6FF;border:1.5px solid #BFDBFE}
+.callout-cme{background:#FEF2F2;border:1.5px solid #FECACA}
+.ct{font-size:17px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.cs{font-size:13px;line-height:1.6}
+
+/* ── Tabs ── */
+.tabbar{display:flex;margin-bottom:20px;border-bottom:2px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbtn{font-size:13px;font-weight:600;padding:8px 14px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit;white-space:nowrap;flex-shrink:0;transition:color .1s}
+.tbtn.on{color:var(--text);border-bottom-color:var(--text)}
+
+/* ── Reason bars ── */
+.rlist{display:flex;flex-direction:column;gap:10px}
+.rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.rn{font-size:13px;color:var(--text)}
+.rv{font-size:13px;font-weight:600}
+.btrk{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.bfil{height:100%;border-radius:3px}
+.trend-wrap{position:relative;height:110px;margin:10px 0}
+
+/* ── LA selector ── */
+#your-area{background:var(--bg)}
+.sel-wrap{position:relative;margin-bottom:20px}
+.la-sel{width:100%;font-size:15px;padding:13px 40px 13px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.la-sel:focus{outline:none;border-color:var(--accent)}
+.sel-arr{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.la-name-h{font-size:20px;font-weight:700}
+.la-meta{font-size:12px;color:var(--muted);margin-top:2px;margin-bottom:14px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-card{border:1px solid var(--border);border-radius:8px;padding:12px}
+.cc-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px}
+.cc-val{font-size:28px;font-weight:800;line-height:1;margin-bottom:3px}
+.cc-1in{font-size:11px;font-style:italic;color:var(--muted);margin-bottom:4px;line-height:1.4}
+.cc-nat{font-size:11px;color:var(--muted);margin-bottom:7px;line-height:1.4}
+.cc-rank{font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.cc-trk{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.cc-bar{height:100%;border-radius:2px}
+.cc-trk-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:6px}
+.badge-w{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#FEF2F2;color:#DC2626}
+.badge-b{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#F0FDF4;color:#059669}
+
+/* ── LA summary banner ── */
+.la-summary{margin-bottom:16px}
+.la-headline{font-size:14px;line-height:1.5;padding:12px;background:#F9F8F4;border-radius:8px;margin:10px 0 14px;font-style:italic;color:#444}
+
+/* ── Map ── */
+#map-sec{background:var(--card);border-top:1px solid var(--border)}
+.mpills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.mpill{font-size:12px;padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .1s}
+#mapSvg{width:100%;display:block}
+.la-path{stroke:#fff;stroke-width:0.5;cursor:pointer;transition:opacity .1s}
+.la-path:hover{stroke:#333;stroke-width:1;opacity:.85}
+.la-path.sel{stroke:#111;stroke-width:2;opacity:1!important}
+.mleg{display:flex;align-items:center;gap:8px;margin:8px 0 18px}
+.mleg-lbl{font-size:11px;color:var(--muted)}
+.mleg-grad{flex:1;height:6px;border-radius:3px}
+.lghdr{margin-bottom:8px}
+.lgtit{font-size:13px;font-weight:700}
+.lgsub{font-size:11px;color:var(--muted)}
+.lg-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.lg-row:last-child{border-bottom:none}
+.lg-row:hover{background:#fafaf6}
+.lg-row.sel{background:#F5EEF8}
+.lg-rank{font-size:11px;color:var(--muted);width:20px;text-align:right;flex-shrink:0}
+.lg-name{font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-bw{width:70px;flex-shrink:0}
+.lg-btrk{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.lg-bfil{height:100%;border-radius:2px}
+.lg-val{font-size:12px;font-weight:600;width:42px;text-align:right;flex-shrink:0}
+
+/* ── Tooltip ── */
+#tt{position:fixed;background:rgba(10,10,8,.9);color:#fff;font-size:12px;padding:7px 11px;border-radius:7px;pointer-events:none;z-index:999;display:none;max-width:220px;line-height:1.55}
+
+/* ── Footer ── */
+footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+
+/* ── Desktop ── */
+@media(min-width:640px){.wrap{padding:36px 24px}.waffle-svg{max-width:440px}}
+@media(min-width:768px){.cmp-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1024px){.map-inner{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="hdr">
+  <div class="ttl">Where are England's children?<span>DfE Schools, Pupils &amp; Characteristics</span></div>
+  <div class="ytabs" id="ytabs">
+    <button class="ytab" data-y="202223">2022/23</button>
+    <button class="ytab" data-y="202324">2023/24</button>
+    <button class="ytab on" data-y="202425">2024/25</button>
+  </div>
+</header>
+
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrap">
+    <div class="eyebrow">Academic year <span id="yrLabel">2024/25</span></div>
+    <h1 class="hero-h">On a typical school day in England</h1>
+    <div class="stat-row">
+      <div class="stat-chip chip-a">
+        <span class="n" id="hAbsent"></span>
+        <div class="lbl">absent from school<div id="absDelta"></div></div>
+      </div>
+      <div class="stat-chip chip-e">
+        <span class="n" id="hEhe"></span>
+        <div class="lbl">home educated<div id="eheDelta"></div></div>
+      </div>
+      <div class="stat-chip chip-c">
+        <span class="n" id="hCme"></span>
+        <div class="lbl">missing from education<div id="cmeDelta"></div></div>
+      </div>
+    </div>
+    <p class="hero-tot" id="heroTot"></p>
+    <div class="pbar" id="pbar">
+      <div class="pseg" id="ps-in"  style="background:var(--inschool)"></div>
+      <div class="pseg" id="ps-ab"  style="background:var(--absent)"></div>
+      <div class="pseg" id="ps-eh"  style="background:var(--ehe)"></div>
+      <div class="pseg" id="ps-cm"  style="background:var(--cme)"></div>
+    </div>
+    <div class="pleg" id="pleg"></div>
+  </div>
+</section>
+
+<!-- SCALE -->
+<section id="waffle-sec">
+  <div class="wrap">
+    <div class="sec-lbl">The scale</div>
+    <h2 class="sec-h">For every 100 school-age children in England</h2>
+    <div id="waffle-grid"></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Each icon = 1 child per 100 of school age</p>
+  </div>
+</section>
+
+<!-- OVER TIME -->
+<section id="trend-sec" style="display:none">
+  <div class="wrap">
+    <div class="sec-lbl">Trends over time · England</div>
+    <h2 class="sec-h">How has absence changed?</h2>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Overall absence rate &amp; persistent absence rate (%)</div>
+      <div class="trend-wrap" style="height:160px"><canvas id="absTrendChart"></canvas></div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:16px">&#9432; Pre-pandemic baseline (2018/19): 4.9% overall absence, 13.1% persistent absence. 2020/21 excluded as schools were partially closed (not comparable).</p>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Absence breakdown by type (% of sessions)</div>
+      <div class="trend-wrap" style="height:160px"><canvas id="absTypeChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why" style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="wrap">
+    <div class="sec-lbl">National picture · England</div>
+    <h2 class="sec-h">Why are children not in school?</h2>
+    <div class="tabbar">
+      <button class="tbtn on" data-tab="abs">Absence reasons</button>
+      <button class="tbtn" data-tab="ehe">Home education (EHE)</button>
+      <button class="tbtn" data-tab="cme">Missing from education</button>
+    </div>
+    <div id="whyPanel"></div>
+  </div>
+</section>
+
+<!-- YOUR AREA -->
+<section id="your-area">
+  <div class="wrap">
+    <div class="sec-lbl">Local breakdown</div>
+    <h2 class="sec-h">How does your area compare?</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Select a local authority to see how it compares against the England average for each metric.</p>
+    <div class="sel-wrap">
+      <select class="la-sel" id="laSelect">
+        <option value="">— Select a local authority —</option>
+      </select>
+      <svg class="sel-arr" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div id="laCard"></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map-sec">
+  <div class="wrap">
+    <div class="sec-lbl">Geographic variation</div>
+    <h2 class="sec-h">How does this vary across England?</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Tap or click a local authority to highlight it and see its figures above</p>
+    <div class="mpills" id="mpills">
+      <button class="mpill on" data-m="not_in_school" data-c="#7B3F9E">Not in school</button>
+      <button class="mpill" data-m="absence_pct"   data-c="#D97706">Absence rate</button>
+      <button class="mpill" data-m="pa_pct"         data-c="#B45309">Persistent absence</button>
+      <button class="mpill" data-m="ehe_rate"       data-c="#2563EB">Home education</button>
+      <button class="mpill" data-m="cme_rate"       data-c="#9B1C1C">Missing from ed.</button>
+    </div>
+    <div class="map-inner">
+      <div>
+        <svg id="mapSvg" viewBox="0 0 560 720"></svg>
+        <div class="mleg">
+          <span class="mleg-lbl" id="mlegLo">low</span>
+          <div class="mleg-grad" id="mlegGrad"></div>
+          <span class="mleg-lbl" id="mlegHi">high</span>
+        </div>
+      </div>
+      <div>
+        <div class="lghdr">
+          <div class="lgtit" id="lgTit">Local authorities</div>
+          <div class="lgsub" id="lgSub"></div>
+        </div>
+        <div id="lgList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="tt"></div>
+
+<footer>
+  Data: DfE <a href="https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics">Schools, Pupils &amp; Characteristics</a>
+  and <a href="https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england">Pupil Absence</a> releases &middot; LA boundaries: ONS December 2024 &middot; Academic years 2018/19–2024/25 (national trends); 2022/23–2024/25 (local authority data)
+</footer>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────────
+const RAW = __RAW__;
+const LA_NAME_FIX = __LA_FIX__;
+let geoFeatures = null;
+
+// ── STATE ────────────────────────────────────────────────────────────────────────
+const ST = { year:'202425', la:null, metric:'not_in_school', tab:'abs' };
+const charts = {};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────────
+const YR_LBL = {'202223':'2022/23','202324':'2023/24','202425':'2024/25'};
+function norm(n){ return LA_NAME_FIX[n]||n; }
+function nat(y){ return { abs:RAW.national_abs[y]||{}, ehe:RAW.national_ehe[y]||{}, cme:RAW.national_cme[y]||{}, absR:RAW.national_abs_reasons[y]||{} }; }
+function laYr(la,y){ return la?(RAW.las[la]?.years[y]||null):null; }
+function calcNIS(yr,ne,nc){ const e=(yr?.ehe_rate??ne?.ehe_rate)||0,c=(yr?.cme_rate??nc?.cme_rate)||0,a=yr?.absence_pct||0; return e+c+(100-e-c)*a/100; }
+function fc(n){ return n==null?'—':Math.round(n).toLocaleString(); }
+function fn(n,d=1){ return n==null?'—':n.toFixed(d); }
+function lerp(a,b,t){
+  const ah=parseInt(a.slice(1),16),bh=parseInt(b.slice(1),16);
+  const ar=(ah>>16)&255,ag=(ah>>8)&255,ab=ah&255,br=(bh>>16)&255,bg=(bh>>8)&255,bb=bh&255;
+  return'#'+[Math.round(ar+(br-ar)*t),Math.round(ag+(bg-ag)*t),Math.round(ab+(bb-ab)*t)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+const RAMPS={
+  not_in_school:{stops:['#F5EEF8','#C99FD8','#8040A0','#4A1060','#1E0028'],mn:6,mx:18,unit:'/100'},
+  absence_pct:  {stops:['#FDE8D0','#F4A96A','#D06020','#8B3500','#4A1800'],mn:3,mx:13,unit:'%'},
+  pa_pct:       {stops:['#FEF3C7','#FCD34D','#D97706','#92400E','#451A03'],mn:7,mx:28,unit:'%'},
+  ehe_rate:     {stops:['#EFF6FF','#93C5FD','#2563EB','#1e3a5f','#0B1E33'],mn:0.4,mx:4.5,unit:'/100'},
+  cme_rate:     {stops:['#FEF2F2','#FCA5A5','#DC2626','#991B1B','#450A0A'],mn:0.1,mx:4.5,unit:'/100'}
+};
+const MC={not_in_school:'#7B3F9E',absence_pct:'#D97706',pa_pct:'#B45309',ehe_rate:'#2563EB',cme_rate:'#9B1C1C'};
+const ML={not_in_school:'Not in school',absence_pct:'Absence rate',pa_pct:'Persistent absence',ehe_rate:'Home education (EHE)',cme_rate:'Missing from education'};
+function getColor(val,m){ const r=RAMPS[m]; if(val==null) return '#E8E6DF'; const t=Math.max(0,Math.min(1,(val-r.mn)/(r.mx-r.mn))),n=r.stops.length-1,lo=Math.floor(t*n),hi=Math.ceil(t*n); return lo===hi?r.stops[lo]:lerp(r.stops[lo],r.stops[hi],t*n-lo); }
+function totalEnrol(y){ return Object.values(RAW.las).reduce((s,la)=>s+(la.years[y]?.enrolments||0),0); }
+
+// ── HERO ─────────────────────────────────────────────────────────────────────────
+function renderHero(){
+  const y=ST.year,N=nat(y),enrol=totalEnrol(y);
+  const absPct=N.abs.absence_pct||0,eheCount=N.ehe.ehe_count||0,cmeCount=N.cme.cme_count||0;
+  const absentCount=enrol*absPct/100,total=absentCount+eheCount+cmeCount,pop=enrol+eheCount+cmeCount;
+  document.getElementById('yrLabel').textContent=YR_LBL[y];
+  document.getElementById('hAbsent').textContent=fc(Math.round(absentCount/1000)*1000);
+  document.getElementById('hEhe').textContent=fc(eheCount);
+  document.getElementById('hCme').textContent=fc(cmeCount);
+
+  // EHE delta
+  const eheBase=RAW.national_ehe['202223']?.ehe_count;
+  const eheDelta=document.getElementById('eheDelta');
+  if(eheBase&&y!=='202223'){ const pct=Math.round((eheCount-eheBase)/eheBase*100); eheDelta.innerHTML=`<span class="delta-up">&#8679; ${pct}% since 2022/23</span>`; } else eheDelta.innerHTML='';
+
+  // Absence delta
+  const absBase=RAW.national_abs['202223']?.absence_pct;
+  const absDelta=document.getElementById('absDelta');
+  if(absBase&&y!=='202223'){
+    const pct=Math.round((absPct-absBase)/absBase*100);
+    if(pct>0) absDelta.innerHTML=`<span class="delta-up">&#8679; ${pct}% since 2022/23</span>`;
+    else if(pct<0) absDelta.innerHTML=`<span class="delta-dn">&#8681; ${Math.abs(pct)}% since 2022/23</span>`;
+    else absDelta.innerHTML='';
+  } else absDelta.innerHTML='';
+
+  // CME delta
+  const cmeBase=RAW.national_cme['202223']?.cme_count;
+  const cmeDelta=document.getElementById('cmeDelta');
+  if(cmeBase&&y!=='202223'){
+    const pct=Math.round((cmeCount-cmeBase)/cmeBase*100);
+    if(pct>0) cmeDelta.innerHTML=`<span class="delta-up">&#8679; ${pct}% since 2022/23</span>`;
+    else if(pct<0) cmeDelta.innerHTML=`<span class="delta-dn">&#8681; ${Math.abs(pct)}% since 2022/23</span>`;
+    else cmeDelta.innerHTML='';
+  } else cmeDelta.innerHTML='';
+
+  document.getElementById('heroTot').innerHTML=`That's <strong>${fc(Math.round(total/1000)*1000)} children</strong> — roughly <strong>1 in ${Math.round(pop/total)}</strong> — not enrolled and in school today.`;
+  const inP=(enrol*(1-absPct/100))/pop*100,abP=enrol*absPct/100/pop*100,ehP=eheCount/pop*100,cmP=cmeCount/pop*100;
+  document.getElementById('ps-in').style.flex=inP;
+  document.getElementById('ps-ab').style.flex=abP;
+  document.getElementById('ps-eh').style.flex=ehP;
+  document.getElementById('ps-cm').style.flex=cmP;
+  document.getElementById('pleg').innerHTML=[
+    {c:'var(--inschool)',t:`${fn(inP,1)}% in school`},
+    {c:'var(--absent)',  t:`${fn(abP,1)}% absent`},
+    {c:'var(--ehe)',     t:`${fn(ehP,1)}% home educated`},
+    {c:'var(--cme)',     t:`${fn(cmP,2)}% missing from education`},
+  ].map(x=>`<div class="pli"><div class="pld" style="background:${x.c}"></div><span>${x.t}</span></div>`).join('');
+}
+
+// ── WAFFLE ───────────────────────────────────────────────────────────────────────
+function renderWaffle(){
+  const y=ST.year,N=nat(y),enrol=totalEnrol(y);
+  const absPct=N.abs.absence_pct||0,eheCount=N.ehe.ehe_count||0,cmeCount=N.cme.cme_count||0;
+  const pop=enrol+eheCount+cmeCount,ehP=eheCount/pop*100,cmP=cmeCount/pop*100,enP=enrol/pop*100;
+  const abP=enP*absPct/100,inP=enP-abP;
+  const cats=[{n:Math.round(inP),c:'#059669',l:'in school'},{n:Math.round(abP),c:'#D97706',l:'absent'},{n:Math.round(ehP),c:'#2563EB',l:'home educated'},{n:Math.round(cmP),c:'#991B1B',l:'missing from education'}];
+  let tot=cats.reduce((s,c)=>s+c.n,0); cats[0].n+=100-tot;
+  const COLS=10,CW=18,CH=22,GAP=3,VW=COLS*(CW+GAP)-GAP,VH=COLS*(CH+GAP)-GAP;
+  let colors=[]; cats.forEach(c=>{ for(let i=0;i<c.n;i++) colors.push(c.c); });
+  let uses=''; colors.forEach((col,idx)=>{ const cx=idx%COLS*(CW+GAP),cy=Math.floor(idx/COLS)*(CH+GAP); uses+=`<use href="#P" x="${cx}" y="${cy}" width="${CW}" height="${CH}" fill="${col}"/>`; });
+  const leg=cats.filter(c=>c.n>0).map(c=>`<div class="pli"><div class="pld" style="background:${c.c}"></div><span><strong>${c.n}</strong> ${c.l}</span></div>`).join('');
+  document.getElementById('waffle-grid').innerHTML=
+    `<svg class="waffle-svg" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="P" viewBox="0 0 10 13"><circle cx="5" cy="3" r="2.6"/><path d="M0.5,12.5 C0.5,7.5 9.5,7.5 9.5,12.5 Z"/></symbol></defs>${uses}</svg><div class="pleg" style="margin-top:12px">${leg}</div>`;
+}
+
+// ── TRENDS ───────────────────────────────────────────────────────────────────────
+function renderTrends(){
+  const YRS=['202223','202324','202425'];
+  const YR_LABELS=['2022/23','2023/24','2024/25'];
+
+  // Historical pre-2022 data (DfE published national figures)
+  // 2018/19: absence 4.9%, PA 13.1% (last pre-pandemic normal year)
+  // 2021/22: absence 7.5%, PA 23.5% (first post-lockdown year)
+  const HIST_LABELS=['2018/19','2021/22','2022/23','2023/24','2024/25'];
+  const HIST_ABS=[4.9,7.5,...YRS.map(y=>RAW.national_abs[y]?.absence_pct||null)];
+  const HIST_PA=[13.1,23.5,...YRS.map(y=>RAW.national_abs[y]?.pa_pct||null)];
+
+  // Absence rate + PA chart
+  if(charts.absTrend) charts.absTrend.destroy();
+  const ctx1=document.getElementById('absTrendChart');
+  if(ctx1) charts.absTrend=new Chart(ctx1,{
+    type:'line',
+    data:{
+      labels:HIST_LABELS,
+      datasets:[
+        {label:'Overall absence',data:HIST_ABS,borderColor:'#D97706',backgroundColor:'#D9770615',fill:true,borderWidth:2,pointRadius:3,tension:.3,spanGaps:true},
+        {label:'Persistent absence',data:HIST_PA,borderColor:'#DC2626',backgroundColor:'transparent',fill:false,borderWidth:2,pointRadius:3,tension:.3,spanGaps:true,borderDash:[4,3]}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,labels:{font:{size:11},boxWidth:20}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11}}},
+        y:{grid:{color:'#F1F0EC'},ticks:{font:{size:11}},title:{display:false}}
+      }
+    }
+  });
+
+  // Absence by type (stacked bar)
+  const rKeys=[
+    {k:'r_illness',l:'Illness',c:'#D97706'},
+    {k:'r_other_unauth',l:'Other unauthorised',c:'#9B59B6'},
+    {k:'r_holiday_unauth',l:'Holiday',c:'#E74C3C'},
+    {k:'r_other_auth',l:'Other authorised',c:'#F39C12'},
+    {k:'r_appt',l:'Medical appt',c:'#1ABC9C'},
+    {k:'r_late',l:'Late',c:'#3498DB'},
+    {k:'r_excluded',l:'Exclusion',c:'#95A5A6'},
+    {k:'r_religious',l:'Religious',c:'#BDC3C7'}
+  ];
+  if(charts.absType) charts.absType.destroy();
+  const ctx2=document.getElementById('absTypeChart');
+  if(ctx2) charts.absType=new Chart(ctx2,{
+    type:'bar',
+    data:{
+      labels:YR_LABELS,
+      datasets:rKeys.map(r=>({
+        label:r.l,
+        data:YRS.map(y=>RAW.national_abs_reasons[y]?.[r.k]||null),
+        backgroundColor:r.c,
+        stack:'s'
+      }))
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{font:{size:10},boxWidth:12}}},
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},
+        y:{stacked:true,grid:{color:'#F1F0EC'},ticks:{font:{size:11}}}
+      }
+    }
+  });
+}
+
+// ── WHY PANEL ────────────────────────────────────────────────────────────────────
+function renderPA(){
+  const y=ST.year,N=nat(y);
+  const paPct=N.abs.pa_pct,p=Math.round(100/paPct);
+  const title=`1 in ${p} children are persistently absent`;
+  const sub=`${fn(paPct,1)}% of pupils missed at least 10% of school sessions in ${YR_LBL[y]} — equivalent to missing nearly 4 weeks of school per year`;
+  return `<div class="callout callout-pa" style="margin-bottom:16px"><div class="ct" style="color:var(--pa)">${title}</div><div class="cs" style="color:#7F1D1D">${sub}</div></div>`;
+}
+
+function reasonBars(items,caption,color){
+  const max=items[0]?.v||1;
+  return `<p style="font-size:12px;color:var(--muted);margin-bottom:14px">${caption}</p><div class="rlist">${items.map(r=>`<div><div class="rh"><span class="rn">${r.l}</span><span class="rv" style="color:${color}">${fn(r.pct,0)}%</span></div><div class="btrk"><div class="bfil" style="width:${(r.v/max*100).toFixed(1)}%;background:${color}"></div></div></div>`).join('')}</div>`;
+}
+
+function renderWhyPanel(){
+  const y=ST.year,N=nat(y);
+  const panel=document.getElementById('whyPanel');
+  if(ST.tab==='abs'){
+    const absTotal=N.abs.absence_pct;
+    const rKeys=[{k:'r_illness',l:'Illness'},{k:'r_other_unauth',l:'Other unauthorised'},{k:'r_holiday_unauth',l:'Holiday (unauthorised)'},{k:'r_other_auth',l:'Other authorised'},{k:'r_appt',l:'Medical appointment'},{k:'r_late',l:'Arriving late (unauthorised)'},{k:'r_excluded',l:'Exclusion'},{k:'r_religious',l:'Religious observance'}];
+    const map=N.absR;
+    const items=rKeys.map(r=>({l:r.l,v:map[r.k]||0,pct:absTotal>0?(map[r.k]||0)/absTotal*100:0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
+    panel.innerHTML=renderPA()+reasonBars(items,`Breakdown of the ${fn(absTotal,1)}% overall absence rate — share of sessions missed`,`#D97706`);
+  } else if(ST.tab==='ehe'){
+    const reasons=RAW.ehe_reasons_nat;
+    const tot=Object.values(reasons).reduce((s,v)=>s+(v||0),0);
+    const items=Object.entries(reasons).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).map(([l,v])=>({l,v,pct:tot>0?v/tot*100:0}));
+    const eheCount=N.ehe.ehe_count,eheRate=N.ehe.ehe_rate;
+    const YRS=['202223','202324','202425'];
+    const natCts=YRS.map(y2=>RAW.national_ehe[y2]?.ehe_count||null);
+    panel.innerHTML=`
+      <div class="callout callout-ehe" style="margin-bottom:16px">
+        <div class="ct" style="color:var(--ehe)">${fc(eheCount)} children home educated in England</div>
+        <div class="cs" style="color:#1e3a5f">Rate: <strong>${fn(eheRate,1)} per 100</strong> school-age children</div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Home education trend (per 100 school-age children)</div>
+        <div class="trend-wrap"><canvas id="eheTrend"></canvas></div>
+      </div>
+      ${reasonBars(items,'Why families chose home education (% of cases where reason known)','#2563EB')}`;
+    setTimeout(()=>{
+      const ctx=document.getElementById('eheTrend'); if(!ctx) return;
+      if(charts.eheTrend) charts.eheTrend.destroy();
+      const ds=[];
+      ds.push({label:'England',data:natCts,borderColor:'#94A3B8',borderWidth:1.5,borderDash:[5,4],pointRadius:2.5,tension:.3,fill:false,spanGaps:true});
+      charts.eheTrend=new Chart(ctx,{type:'line',data:{labels:['2022/23','2023/24','2024/25'],datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false,labels:{font:{size:11},boxWidth:20}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#F1F0EC'},ticks:{font:{size:11}}}}}});
+    },0);
+  } else {
+    const reasons=RAW.cme_reasons_nat;
+    const tot=Object.values(reasons).reduce((s,v)=>s+(v||0),0);
+    const items=Object.entries(reasons).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).map(([l,v])=>({l,v,pct:tot>0?v/tot*100:0}));
+    const cmeCount=N.cme.cme_count,cmeRate=N.cme.cme_rate;
+    panel.innerHTML=`
+      <div class="callout callout-cme" style="margin-bottom:16px">
+        <div class="ct" style="color:var(--cme)">${fc(cmeCount)} children missing from education in England</div>
+        <div class="cs" style="color:#7F1D1D">Rate: <strong>${fn(cmeRate,1)} per 100</strong> · Not enrolled in any school; their whereabouts may be unknown to their local authority</div>
+      </div>
+      ${reasonBars(items,'Last known reason for being out of education (% of CME cases)','#991B1B')}`;
+  }
+}
+
+// ── LA CARD ──────────────────────────────────────────────────────────────────────
+function renderLACard(){
+  const c=document.getElementById('laCard');
+  if(!ST.la){ c.innerHTML=''; return; }
+  const y=ST.year,N=nat(y),la=RAW.las[ST.la],yr=la?.years[y];
+  if(!yr){ c.innerHTML=`<div class="card"><p style="color:var(--muted);font-size:13px">No data available for this year</p></div>`; return; }
+
+  // Compute rankings for each metric
+  const laNames=Object.keys(RAW.las);
+  const total=laNames.length;
+  function getRank(metricKey,ascending){
+    const vals=laNames.map(n=>({n,v:RAW.las[n].years[y]?.[metricKey]??null})).filter(d=>d.v!=null);
+    vals.sort((a,b)=>ascending?a.v-b.v:b.v-a.v);
+    const idx=vals.findIndex(d=>d.n===ST.la);
+    return {rank:idx>=0?idx+1:null,outOf:vals.length};
+  }
+
+  const rankAbs=getRank('absence_pct',false);
+  const rankPA=getRank('pa_pct',false);
+  const rankEhe=getRank('ehe_rate',false);
+  const rankCme=getRank('cme_rate',false);
+
+  // Narrative headline: NIS decile (absence + EHE + CME combined)
+  const nisVals=Object.entries(RAW.las).map(([name,la])=>{
+    const lyr=la.years[y]; if(!lyr) return null;
+    return {name,nis:calcNIS(lyr,RAW.national_ehe[y],RAW.national_cme[y])};
+  }).filter(d=>d&&d.nis!=null).sort((a,b)=>b.nis-a.nis);
+  const nisIdx=nisVals.findIndex(d=>d.name===ST.la);
+  const decile=nisIdx>=0?Math.min(10,Math.ceil((nisIdx+1)/nisVals.length*10)):null;
+  const DECILE_LBL=[
+    null,
+    `<strong>${ST.la}</strong> has one of the highest rates of children outside a school setting in England.`,
+    `In <strong>${ST.la}</strong>, more children are outside a school setting than almost anywhere else in England.`,
+    `<strong>${ST.la}</strong> sits in the top third of areas for children outside a school setting.`,
+    `Slightly more children in <strong>${ST.la}</strong> are outside a school setting than the England average.`,
+    `<strong>${ST.la}</strong> is broadly in line with the England average for children outside a school setting.`,
+    `<strong>${ST.la}</strong> is broadly in line with the England average for children outside a school setting.`,
+    `Slightly fewer children in <strong>${ST.la}</strong> are outside a school setting than the England average.`,
+    `<strong>${ST.la}</strong> sits in the bottom third of areas — fewer children are outside a school setting than most.`,
+    `In <strong>${ST.la}</strong>, fewer children are outside a school setting than almost anywhere else in England.`,
+    `<strong>${ST.la}</strong> has one of the lowest rates of children outside a school setting in England.`,
+  ];
+  const laNis=nisIdx>=0?nisVals[nisIdx].nis:null;
+  const oneInN=laNis>0?Math.round(100/laNis):null;
+  const oneInSentence=oneInN?`Roughly <strong>1 in ${oneInN}</strong> children in <strong>${ST.la}</strong> are not in school today. `:'';
+  const headline=decile?(oneInSentence+DECILE_LBL[decile]):'';
+
+  const metrics=[
+    {
+      lbl:'Absence rate',
+      la:yr.absence_pct,
+      nat:N.abs.absence_pct,
+
+      c:'#D97706',
+      fmt:v=>fn(v,1)+'%',
+      max:15,
+      worse:true,
+      unit:'%',
+      rank:rankAbs,
+      oneIn:null
+    },
+    {
+      lbl:'Persistent absence',
+      la:yr.pa_pct,
+      nat:N.abs.pa_pct,
+
+      c:'#DC2626',
+      fmt:v=>fn(v,1)+'%',
+      max:30,
+      worse:true,
+      unit:'%',
+      rank:rankPA,
+      oneIn:null
+    },
+    {
+      lbl:'Home educated',
+      la:yr.ehe_rate,
+      nat:N.ehe.ehe_rate,
+
+      c:'#2563EB',
+      fmt:v=>fn(v,1)+'/100',
+      max:5,
+      worse:false,
+      unit:'/100',
+      rank:rankEhe,
+      oneIn:null
+    },
+    {
+      lbl:'Missing from ed.',
+      la:yr.cme_rate,
+      nat:N.cme.cme_rate,
+
+      c:'#9B1C1C',
+      fmt:v=>v!=null?fn(v,1)+'/100':'—',
+      max:3,
+      worse:true,
+      unit:'/100',
+      rank:rankCme,
+      oneIn:null
+    },
+  ];
+
+  const cards=metrics.map(m=>{
+    const laW=m.la!=null?Math.min(100,m.la/m.max*100):0;
+    const natW=m.nat!=null?Math.min(100,m.nat/m.max*100):0;
+    const oneInHtml=m.oneIn?`<div class="cc-1in" style="color:${m.c}">1 in ${m.oneIn} children</div>`:'';
+    const rankHtml=m.rank.rank?`<div class="cc-rank">#${m.rank.rank} of ${m.rank.outOf} local authorities</div>`:'';
+    return `<div class="cmp-card">
+  <div class="cc-lbl">${m.lbl}</div>
+  <div class="cc-val" style="color:${m.c}">${m.fmt(m.la)}</div>
+  ${oneInHtml}
+  <div class="cc-nat">England avg: ${m.fmt(m.nat)}</div>
+  ${rankHtml}
+  <div class="cc-trk"><div class="cc-bar" style="width:${laW.toFixed(1)}%;background:${m.c}"></div></div>
+  <div class="cc-trk"><div class="cc-bar" style="width:${natW.toFixed(1)}%;background:#CBD5E1"></div></div>
+  <div class="cc-trk-lbl"><span>${ST.la}</span><span>England</span></div>
+</div>`;
+  }).join('');
+
+  const laAbsentCount=yr.enrolments&&yr.absence_pct?Math.round(yr.enrolments*yr.absence_pct/100):null;
+  const laEheCount=yr.ehe_count??null;
+  const laCmeCount=yr.cme_count??null;
+  const laChips=`<div class="stat-row" style="margin-bottom:14px">
+    <div class="stat-chip chip-a"><span class="n">${fc(laAbsentCount)}</span><div class="lbl">absent from school</div></div>
+    <div class="stat-chip chip-e"><span class="n">${fc(laEheCount)}</span><div class="lbl">home educated</div></div>
+    <div class="stat-chip chip-c"><span class="n">${fc(laCmeCount)}</span><div class="lbl">missing from education</div></div>
+  </div>`;
+  c.innerHTML=`<div class="card">
+  <div class="la-summary">
+    <div class="la-name-h">${ST.la}</div>
+    <div class="la-meta">${la.region}${yr.enrolments?' · '+Math.round(yr.enrolments).toLocaleString()+' enrolled pupils':''}</div>
+    ${headline?`<div class="la-headline">${headline}</div>`:''}
+  </div>
+  ${laChips}
+  <div class="cmp-grid">${cards}</div>
+</div>`;
+}
+
+
+
+// ── MAP ──────────────────────────────────────────────────────────────────────────
+function drawMap(){
+  const svg=document.getElementById('mapSvg');
+  if(!geoFeatures){ svg.innerHTML='<text x="280" y="360" text-anchor="middle" fill="#ccc" font-size="13">Loading…</text>'; return; }
+  svg.innerHTML='';
+  const r=RAMPS[ST.metric];
+  const proj=d3.geoMercator().fitExtent([[6,6],[554,714]],{type:'FeatureCollection',features:geoFeatures});
+  const pg=d3.geoPath(proj);
+  geoFeatures.forEach(feat=>{
+    const name=norm((feat.properties.LAD24NM||feat.properties.lad24nm||feat.properties.name||'').trim());
+    const la=RAW.las[name],yr=la?la.years[ST.year]:null;
+    const val=ST.metric==='not_in_school'?(yr?calcNIS(yr,RAW.national_ehe[ST.year],RAW.national_cme[ST.year]):null):(yr?yr[ST.metric]:null);
+    const d=pg(feat); if(!d) return;
+    const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+    el.setAttribute('d',d); el.setAttribute('fill',getColor(val,ST.metric));
+    el.setAttribute('class','la-path'+(name===ST.la?' sel':''));
+    el.addEventListener('click',()=>{ ST.la=ST.la===name?null:name; syncLA(); });
+    el.addEventListener('mousemove',e=>{ const tt=document.getElementById('tt'); tt.innerHTML=`<strong>${name}</strong><br>${ML[ST.metric]}: ${val!=null?val.toFixed(1)+r.unit:'n/a'}`; tt.style.display='block'; tt.style.left=(e.clientX+12)+'px'; tt.style.top=(e.clientY-8)+'px'; });
+    el.addEventListener('mouseleave',()=>{ document.getElementById('tt').style.display='none'; });
+    svg.appendChild(el);
+  });
+  document.getElementById('mlegGrad').style.background=`linear-gradient(90deg,${r.stops.join(',')})`;
+  document.getElementById('mlegLo').textContent=r.mn+r.unit;
+  document.getElementById('mlegHi').textContent=r.mx+r.unit;
+}
+
+// ── LEAGUE TABLE ─────────────────────────────────────────────────────────────────
+function renderLeague(){
+  const y=ST.year,r=RAMPS[ST.metric],col=MC[ST.metric];
+  const rows=Object.entries(RAW.las).map(([name,la])=>{
+    const yr=la.years[y];
+    const val=ST.metric==='not_in_school'?(yr?calcNIS(yr,RAW.national_ehe[y],RAW.national_cme[y]):null):(yr?yr[ST.metric]:null);
+    return {name,val};
+  }).filter(d=>d.val!=null).sort((a,b)=>b.val-a.val);
+  const maxV=rows[0]?.val||1;
+  document.getElementById('lgTit').textContent=ML[ST.metric];
+  document.getElementById('lgSub').textContent=`${rows.length} local authorities, ranked highest to lowest`;
+  document.getElementById('lgList').innerHTML=rows.map((d,i)=>`<div class="lg-row${d.name===ST.la?' sel':''}" data-la="${d.name}"><span class="lg-rank">${i+1}</span><span class="lg-name">${d.name}</span><div class="lg-bw"><div class="lg-btrk"><div class="lg-bfil" style="width:${(d.val/maxV*100).toFixed(1)}%;background:${col}"></div></div></div><span class="lg-val" style="color:${col}">${d.val.toFixed(1)}${r.unit}</span></div>`).join('');
+  document.querySelectorAll('.lg-row').forEach(row=>{
+    row.addEventListener('click',()=>{ ST.la=row.dataset.la===ST.la?null:row.dataset.la; syncLA(); document.getElementById('your-area').scrollIntoView({behavior:'smooth'}); });
+  });
+}
+
+// ── SYNC & RENDER ALL ────────────────────────────────────────────────────────────
+function syncLA(){ document.getElementById('laSelect').value=ST.la||''; drawMap(); renderLACard(); renderWhyPanel(); renderLeague();}
+function renderAll(){ renderHero(); renderWaffle(); renderTrends(); renderWhyPanel(); renderLACard(); drawMap(); renderLeague();}
+
+// ── POPULATE LA DROPDOWN ─────────────────────────────────────────────────────────
+document.getElementById('laSelect').innerHTML='<option value="">— Select a local authority —</option>'+
+  Object.keys(RAW.las).sort().map(n=>`<option value="${n}">${n}</option>`).join('');
+
+// ── EVENT LISTENERS ──────────────────────────────────────────────────────────────
+document.querySelectorAll('.ytab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.ytab').forEach(t=>t.classList.remove('on')); b.classList.add('on'); ST.year=b.dataset.y; renderAll(); }));
+document.querySelectorAll('.tbtn[data-tab]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tbtn[data-tab]').forEach(t=>t.classList.remove('on')); b.classList.add('on'); ST.tab=b.dataset.tab; renderWhyPanel(); }));
+document.getElementById('laSelect').addEventListener('change',e=>{ ST.la=e.target.value||null; drawMap(); renderLACard(); renderWhyPanel(); renderLeague(); });
+
+document.querySelectorAll('.mpill').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.mpill').forEach(p=>{p.classList.remove('on');p.style.cssText='';});
+  b.classList.add('on'); b.style.background=b.dataset.c; b.style.color='#fff'; b.style.borderColor=b.dataset.c;
+  ST.metric=b.dataset.m; drawMap(); renderLeague();
+}));
+(()=>{ const p=document.querySelector('.mpill.on'); if(p){p.style.background=p.dataset.c;p.style.color='#fff';p.style.borderColor=p.dataset.c;} })();
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────────
+const BOUNDARY_DATA = __BOUNDARY__;
+geoFeatures = BOUNDARY_DATA.features;
+renderAll();
+let rzt; window.addEventListener('resize',()=>{ clearTimeout(rzt); rzt=setTimeout(drawMap,150); });
+</script>
+</body>
+</html>
