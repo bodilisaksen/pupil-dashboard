@@ -34,7 +34,7 @@ a{color:inherit}
 .eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 .hero-h{font-size:clamp(24px,6vw,40px);font-weight:800;line-height:1.15;margin-bottom:20px}
 .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-.stat-chip{border-radius:10px;padding:14px 10px;text-align:center;border:1.5px solid currentColor}
+.stat-chip{border-radius:10px;padding:14px 10px;text-align:center;border:1.5px solid currentColor;position:relative}
 .stat-chip .n{font-size:clamp(16px,4vw,24px);font-weight:800;line-height:1.1;display:block}
 .stat-chip .lbl{font-size:10px;opacity:.85;margin-top:4px;line-height:1.35}
 .chip-a{color:var(--absent);background:#FEF3C7}
@@ -147,6 +147,40 @@ footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16
 .ctx-item+.ctx-item{border-top:1px solid #E9D5F5;margin-top:4px;padding-top:6px}
 .ctx-item strong{color:var(--text)}
 
+/* ── Chip share button ── */
+.chip-share{position:absolute;top:5px;right:5px;width:22px;height:22px;border:none;background:transparent;cursor:pointer;color:inherit;opacity:.5;padding:2px;border-radius:4px;transition:opacity .15s,background .15s;display:flex;align-items:center;justify-content:center}
+.chip-share:hover{opacity:1;background:rgba(0,0,0,.08)}
+
+/* ── Share Modal ── */
+.share-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.share-modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:20px 20px 24px}
+.share-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.share-title{font-size:16px;font-weight:700}
+.share-close{width:28px;height:28px;border:none;background:#F3F4F6;border-radius:6px;cursor:pointer;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;transition:background .1s}
+.share-close:hover{background:#E5E7EB}
+.share-tabs{display:flex;gap:6px;margin-bottom:14px}
+.share-tab{font-size:13px;font-weight:600;padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .1s}
+.share-tab.on{background:var(--text);color:#fff;border-color:var(--text)}
+/* ── Stat card preview ── */
+.scard{display:flex;background:#fff;border:1px solid #E8E6DF;border-radius:8px;overflow:hidden;aspect-ratio:1200/628;width:100%;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.scard-bar{width:10px;background:var(--mc);flex-shrink:0}
+.scard-body{padding:clamp(10px,2.5vw,20px) clamp(10px,2.5vw,20px) clamp(8px,2vw,14px) clamp(10px,2.5vw,16px);display:flex;flex-direction:column;flex:1;min-width:0;overflow:hidden}
+.scard-kicker{font-size:clamp(6px,1.2vw,10px);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#888;margin-bottom:clamp(3px,.8vw,7px)}
+.scard-stat{font-size:clamp(18px,4.5vw,52px);font-weight:900;color:var(--mc);line-height:1.05;margin-bottom:clamp(2px,.4vw,3px)}
+.scard-unit{font-size:clamp(7px,1.4vw,13px);color:#555;margin-bottom:clamp(5px,1vw,9px)}
+.scard-rule{height:1px;background:#ECEAE3;margin-bottom:clamp(5px,1vw,9px);flex-shrink:0}
+.scard-ctx{flex:1;font-size:clamp(6px,1.3vw,12px);line-height:1.55;color:#333;overflow:hidden}
+.scard-ctx p{margin-bottom:clamp(2px,.4vw,3px)}
+.scard-attr{font-size:clamp(5px,.95vw,9px);color:#AAA;margin-top:clamp(3px,.8vw,6px);flex-shrink:0}
+/* ── Copy text box ── */
+.copy-text{font-size:12px;line-height:1.6;color:var(--muted);background:#F9F8F4;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:14px;user-select:all;cursor:text}
+/* ── Share action buttons ── */
+.share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.share-act{flex:1;min-width:0;font-size:13px;font-weight:600;padding:10px 10px;border:1.5px solid var(--border);border-radius:8px;background:transparent;color:var(--text);cursor:pointer;font-family:inherit;text-align:center;text-decoration:none;display:block;transition:all .1s;white-space:nowrap}
+.share-act:hover{border-color:var(--text);background:#F9F8F4}
+.share-act-primary{background:var(--text);color:#fff!important;border-color:var(--text)}
+.share-act-primary:hover{background:#111;border-color:#111}
+
 /* ── Desktop ── */
 @media(min-width:640px){.wrap{padding:36px 24px}.waffle-svg{max-width:440px}}
 @media(min-width:768px){.cmp-grid{grid-template-columns:repeat(4,1fr)}}
@@ -173,14 +207,17 @@ footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16
     <h1 class="hero-h">On a typical school day in England</h1>
     <div class="stat-row">
       <div class="stat-chip chip-a">
+        <button class="chip-share" onclick="openShareModal('abs')" aria-label="Share absence stat" title="Share this stat"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M7 1h4v4M11 1L5.5 6.5M4.5 2H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <span class="n" id="hAbsent"></span>
         <div class="lbl">absent from school<div id="absDelta"></div><div id="absCtx" class="chip-ctx"></div></div>
       </div>
       <div class="stat-chip chip-e">
+        <button class="chip-share" onclick="openShareModal('ehe')" aria-label="Share home education stat" title="Share this stat"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M7 1h4v4M11 1L5.5 6.5M4.5 2H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <span class="n" id="hEhe"></span>
         <div class="lbl">home educated<div id="eheDelta"></div><div id="eheCtx" class="chip-ctx"></div></div>
       </div>
       <div class="stat-chip chip-c">
+        <button class="chip-share" onclick="openShareModal('cme')" aria-label="Share missing from education stat" title="Share this stat"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M7 1h4v4M11 1L5.5 6.5M4.5 2H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <span class="n" id="hCme"></span>
         <div class="lbl">missing from education<div id="cmeDelta"></div><div id="cmeCtx" class="chip-ctx"></div></div>
       </div>
@@ -290,6 +327,27 @@ footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16
 </section>
 
 <div id="tt"></div>
+
+<!-- SHARE MODAL -->
+<div id="shareOverlay" class="share-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="share-modal">
+    <div class="share-hdr">
+      <div id="shareTitle" class="share-title">Share this stat</div>
+      <button class="share-close" id="shareClose" aria-label="Close modal">&#x2715;</button>
+    </div>
+    <div class="share-tabs" id="shareTabs">
+      <button class="share-tab on" id="tabEngland" data-scope="national">England total</button>
+      <button class="share-tab" id="tabLA" data-scope="la" style="display:none">—</button>
+    </div>
+    <div id="cardPreview"></div>
+    <div id="copyTextBox" class="copy-text"></div>
+    <div class="share-actions">
+      <button class="share-act" id="btnCopyText">Copy text</button>
+      <button class="share-act share-act-primary" id="btnDownload">Download PNG</button>
+      <a class="share-act" id="btnTweet" target="_blank" rel="noopener noreferrer">Post to X</a>
+    </div>
+  </div>
+</div>
 
 <footer>
   Data: DfE <a href="https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics">Schools, Pupils &amp; Characteristics</a>
@@ -754,9 +812,9 @@ document.getElementById('laSelect').innerHTML='<option value="">— Select a loc
   Object.keys(RAW.las).sort().map(n=>`<option value="${n}">${n}</option>`).join('');
 
 // ── EVENT LISTENERS ──────────────────────────────────────────────────────────────
-document.querySelectorAll('.ytab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.ytab').forEach(t=>t.classList.remove('on')); b.classList.add('on'); ST.year=b.dataset.y; renderAll(); }));
+document.querySelectorAll('.ytab').forEach(b=>b.addEventListener('click',()=>{ closeShareModal(); document.querySelectorAll('.ytab').forEach(t=>t.classList.remove('on')); b.classList.add('on'); ST.year=b.dataset.y; renderAll(); }));
 document.querySelectorAll('.tbtn[data-tab]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tbtn[data-tab]').forEach(t=>t.classList.remove('on')); b.classList.add('on'); ST.tab=b.dataset.tab; renderWhyPanel(); }));
-document.getElementById('laSelect').addEventListener('change',e=>{ ST.la=e.target.value||null; drawMap(); renderLACard(); renderWhyPanel(); renderLeague(); });
+document.getElementById('laSelect').addEventListener('change',e=>{ closeShareModal(); ST.la=e.target.value||null; drawMap(); renderLACard(); renderWhyPanel(); renderLeague(); });
 
 document.querySelectorAll('.mpill').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.mpill').forEach(p=>{p.classList.remove('on');p.style.cssText='';});
@@ -764,6 +822,240 @@ document.querySelectorAll('.mpill').forEach(b=>b.addEventListener('click',()=>{
   ST.metric=b.dataset.m; drawMap(); renderLeague();
 }));
 (()=>{ const p=document.querySelector('.mpill.on'); if(p){p.style.background=p.dataset.c;p.style.color='#fff';p.style.borderColor=p.dataset.c;} })();
+
+// ── SHARE MODAL ──────────────────────────────────────────────────────────────
+let _shareMetric = null;
+let _shareScope = 'national';
+const CLS_SZ = 27;
+
+function _fmtCls(n){ const c=Math.round(n/CLS_SZ); return c>=1000?(Math.round(c/100)/10).toFixed(1)+'k classrooms':c.toLocaleString()+' classrooms'; }
+
+function buildCardData(metric, scope){
+  const y=ST.year, N=nat(y), enrol=totalEnrol(y), yr_lbl=YR_LBL[y];
+  if(metric==='abs'){
+    const colour='#D97706';
+    if(scope==='national'){
+      const absPct=N.abs.absence_pct||0;
+      const count=Math.round(enrol*absPct/100/1000)*1000;
+      const cls=_fmtCls(count);
+      const base1819=RAW.national_abs['201819'];
+      const extra=base1819?Math.round((count-enrol*base1819.absence_pct/100)/1000)*1000:null;
+      const kicker=`ENGLAND · ABSENCE · ${yr_lbl}`;
+      const ctx1=`Enough to fill ${cls}.`;
+      const ctx2=extra>0?`${fc(extra)} more children would need to be in school to match the 2018/19 pre-pandemic level.`:null;
+      const body=`On a typical school day in England, ${fc(count)} children are absent from school — enough to fill ${cls}.${extra>0?` To match the 2018/19 pre-pandemic level, ${fc(extra)} more would need to attend.`:''} Source: DfE ${yr_lbl}.`;
+      return{colour,kicker,stat:fc(count),unit:'children absent from school',ctx1,ctx2,copy_text:body+' missing.bodil.uk',yr_lbl};
+    } else {
+      const la=RAW.las[ST.la],yr=la?.years[y];
+      if(!yr||yr.absence_pct==null) return null;
+      const count=yr.enrolments&&yr.absence_pct?Math.round(yr.enrolments*yr.absence_pct/100):null;
+      if(!count) return null;
+      const cls=_fmtCls(count);
+      const kicker=`${ST.la.toUpperCase()} · ABSENCE · ${yr_lbl}`;
+      const ctx1=`Enough to fill ${cls}.`;
+      const ctx2=`${ST.la}'s absence rate (${fn(yr.absence_pct,1)}%) vs England average (${fn(N.abs.absence_pct,1)}%).`;
+      const body=`On a typical school day, ${fc(count)} children in ${ST.la} are absent from school — enough to fill ${cls}. ${ST.la}'s absence rate (${fn(yr.absence_pct,1)}%) compares to the England average of ${fn(N.abs.absence_pct,1)}%. Source: DfE ${yr_lbl}.`;
+      return{colour,kicker,stat:fc(count),unit:`children absent from school in ${ST.la}`,ctx1,ctx2,copy_text:body+' missing.bodil.uk',yr_lbl};
+    }
+  } else if(metric==='ehe'){
+    const colour='#2563EB';
+    if(scope==='national'){
+      const count=N.ehe.ehe_count||0;
+      const cls=_fmtCls(count);
+      const eheBase=RAW.national_ehe['202223']?.ehe_count;
+      const pct=eheBase&&y!=='202223'?Math.round((count-eheBase)/eheBase*100):null;
+      const kicker=`ENGLAND · HOME EDUCATION · ${yr_lbl}`;
+      const ctx1=`Enough to fill ${cls}.`;
+      const ctx2=pct?`Up ${pct}% since 2022/23.`:null;
+      const body=`${fc(count)} children in England are electively home educated — ${pct?`up ${pct}% since 2022/23, and `:''}enough to fill ${cls}. Source: DfE ${yr_lbl}.`;
+      return{colour,kicker,stat:fc(count),unit:'children home educated in England',ctx1,ctx2,copy_text:body+' missing.bodil.uk',yr_lbl};
+    } else {
+      const la=RAW.las[ST.la],yr=la?.years[y];
+      if(!yr||yr.ehe_count==null) return null;
+      const count=yr.ehe_count;
+      const cls=_fmtCls(count);
+      const kicker=`${ST.la.toUpperCase()} · HOME EDUCATION · ${yr_lbl}`;
+      const ctx1=`Enough to fill ${cls}.`;
+      const ctx2=`Rate: ${fn(yr.ehe_rate,1)} per 100 vs England average ${fn(N.ehe.ehe_rate,1)} per 100.`;
+      const body=`${fc(count)} children in ${ST.la} are home educated — enough to fill ${cls}. Rate: ${fn(yr.ehe_rate,1)} per 100 vs England average of ${fn(N.ehe.ehe_rate,1)} per 100. Source: DfE ${yr_lbl}.`;
+      return{colour,kicker,stat:fc(count),unit:`children home educated in ${ST.la}`,ctx1,ctx2,copy_text:body+' missing.bodil.uk',yr_lbl};
+    }
+  } else {
+    const colour='#991B1B';
+    if(scope==='national'){
+      const count=N.cme.cme_count||0;
+      const cls=_fmtCls(count);
+      const kicker=`ENGLAND · MISSING FROM EDUCATION · ${yr_lbl}`;
+      const ctx1=`That's ${cls} worth of children unaccounted for.`;
+      const ctx2='Unknown to any school or local authority.';
+      const body=`${fc(count)} children in England are missing from education — unknown to any school or local authority. That's ${cls} worth of children unaccounted for. Source: DfE ${yr_lbl}.`;
+      return{colour,kicker,stat:fc(count),unit:'children missing from education in England',ctx1,ctx2,copy_text:body+' missing.bodil.uk',yr_lbl};
+    } else {
+      const la=RAW.las[ST.la],yr=la?.years[y];
+      if(!yr||yr.cme_count==null) return null;
+      const count=yr.cme_count;
+      const cls=_fmtCls(count);
+      const kicker=`${ST.la.toUpperCase()} · MISSING FROM EDUCATION · ${yr_lbl}`;
+      const ctx1=`That's ${cls} worth of children unaccounted for.`;
+      const ctx2=`Rate: ${fn(yr.cme_rate,1)} per 100 vs England average ${fn(N.cme.cme_rate,1)} per 100.`;
+      const body=`${fc(count)} children in ${ST.la} are missing from education. Rate: ${fn(yr.cme_rate,1)} per 100 vs England average of ${fn(N.cme.cme_rate,1)} per 100. Source: DfE ${yr_lbl}.`;
+      return{colour,kicker,stat:fc(count),unit:`children missing from education in ${ST.la}`,ctx1,ctx2,copy_text:body+' missing.bodil.uk',yr_lbl};
+    }
+  }
+}
+
+function _updateShareModal(){
+  const data=buildCardData(_shareMetric,_shareScope);
+  if(!data) return;
+  document.getElementById('cardPreview').innerHTML=
+    `<div class="scard" style="--mc:${data.colour}">
+      <div class="scard-bar"></div>
+      <div class="scard-body">
+        <div class="scard-kicker">${data.kicker}</div>
+        <div class="scard-stat">${data.stat}</div>
+        <div class="scard-unit">${data.unit}</div>
+        <div class="scard-rule"></div>
+        <div class="scard-ctx"><p>${data.ctx1}</p>${data.ctx2?`<p>${data.ctx2}</p>`:''}</div>
+        <div class="scard-attr">Source: DfE ${data.yr_lbl} · missing.bodil.uk</div>
+      </div>
+    </div>`;
+  document.getElementById('copyTextBox').textContent=data.copy_text;
+  const tweet=trimToTweet(data.copy_text);
+  document.getElementById('btnTweet').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tweet);
+}
+
+function openShareModal(metric, defaultScope){
+  _shareMetric=metric;
+  _shareScope='national';
+  const tabEngland=document.getElementById('tabEngland');
+  const tabLA=document.getElementById('tabLA');
+  tabEngland.classList.add('on');
+  tabLA.classList.remove('on');
+  if(ST.la){
+    const la=RAW.las[ST.la],yr=la?.years[ST.year];
+    let hasLAData=false;
+    if(metric==='abs') hasLAData=yr?.absence_pct!=null;
+    else if(metric==='ehe') hasLAData=yr?.ehe_count!=null;
+    else if(metric==='cme') hasLAData=yr?.cme_count!=null;
+    if(hasLAData){
+      tabLA.textContent=ST.la;
+      tabLA.style.display='';
+      if(defaultScope==='la'){
+        _shareScope='la';
+        tabEngland.classList.remove('on');
+        tabLA.classList.add('on');
+      }
+    } else { tabLA.style.display='none'; }
+  } else { tabLA.style.display='none'; }
+  _updateShareModal();
+  document.getElementById('shareOverlay').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+
+function closeShareModal(){
+  const ov=document.getElementById('shareOverlay');
+  if(ov){ ov.style.display='none'; document.body.style.overflow=''; }
+}
+
+function trimToTweet(text){
+  if(text.length<=270) return text;
+  const t=text.slice(0,267);
+  const s=t.lastIndexOf(' ');
+  return(s>0?t.slice(0,s):t)+'…';
+}
+
+function downloadShareCard(){
+  const data=buildCardData(_shareMetric,_shareScope);
+  if(!data) return;
+  const W=1200,H=628,DPR=2;
+  const cvs=document.createElement('canvas');
+  cvs.width=W*DPR; cvs.height=H*DPR;
+  const ctx=cvs.getContext('2d');
+  ctx.scale(DPR,DPR);
+  const F='"Helvetica Neue",Arial,sans-serif';
+  // Background
+  ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H);
+  // Left colour bar
+  const BAR=14; ctx.fillStyle=data.colour; ctx.fillRect(0,0,BAR,H);
+  const X=46, XR=W-40, MW=XR-X;
+  // Word-wrap helper — returns final y
+  function wrapLine(text,x,y,maxW,lh){
+    const words=text.split(' ');
+    let line='',lineY=y;
+    for(const w of words){
+      const test=line?line+' '+w:w;
+      if(ctx.measureText(test).width>maxW&&line){
+        ctx.fillText(line,x,lineY); line=w; lineY+=lh;
+      } else line=test;
+    }
+    if(line) ctx.fillText(line,x,lineY);
+    return lineY;
+  }
+  // Kicker
+  ctx.fillStyle='#888888'; ctx.font=`700 11px ${F}`;
+  ctx.fillText(data.kicker,X,50);
+  // Stat
+  ctx.fillStyle=data.colour; ctx.font=`900 68px ${F}`;
+  ctx.fillText(data.stat,X,138);
+  // Unit
+  ctx.fillStyle='#555555'; ctx.font=`400 18px ${F}`;
+  ctx.fillText(data.unit,X,168);
+  // Divider
+  ctx.fillStyle='#ECEAE3'; ctx.fillRect(X,188,MW,1);
+  // Context
+  ctx.fillStyle='#333333'; ctx.font=`400 16px ${F}`;
+  let ctxY=wrapLine(data.ctx1,X,218,MW,26);
+  if(data.ctx2){ ctxY+=30; wrapLine(data.ctx2,X,ctxY,MW,26); }
+  // Attribution
+  ctx.fillStyle='#AAAAAA'; ctx.font=`400 12px ${F}`;
+  ctx.fillText(`Source: DfE ${data.yr_lbl} · missing.bodil.uk`,X,H-26);
+  // Download
+  const url=cvs.toDataURL('image/png');
+  const a=document.createElement('a');
+  a.href=url;
+  const mname={abs:'absence',ehe:'home-education',cme:'missing-from-education'}[_shareMetric];
+  const sname=_shareScope==='la'?ST.la.toLowerCase().replace(/\s+/g,'-'):'england';
+  a.download=`missing-bodil-uk-${mname}-${sname}.png`;
+  a.click();
+}
+
+function copyShareText(){
+  const text=document.getElementById('copyTextBox').textContent;
+  const btn=document.getElementById('btnCopyText');
+  const orig=btn.textContent;
+  function flash(){ btn.textContent='Copied!'; setTimeout(()=>{ btn.textContent=orig; },2000); }
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(text).then(flash).catch(()=>{ _fallbackCopy(text); flash(); });
+  } else { _fallbackCopy(text); flash(); }
+}
+function _fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.cssText='position:fixed;left:-9999px;top:-9999px';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+// Modal event wiring (after DOM is ready)
+(function(){
+  document.getElementById('shareClose').addEventListener('click',closeShareModal);
+  document.getElementById('shareOverlay').addEventListener('click',function(e){ if(e.target===this) closeShareModal(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeShareModal(); });
+  document.getElementById('tabEngland').addEventListener('click',function(){
+    _shareScope='national';
+    document.querySelectorAll('.share-tab').forEach(t=>t.classList.remove('on'));
+    this.classList.add('on');
+    _updateShareModal();
+  });
+  document.getElementById('tabLA').addEventListener('click',function(){
+    _shareScope='la';
+    document.querySelectorAll('.share-tab').forEach(t=>t.classList.remove('on'));
+    this.classList.add('on');
+    _updateShareModal();
+  });
+  document.getElementById('btnCopyText').addEventListener('click',copyShareText);
+  document.getElementById('btnDownload').addEventListener('click',downloadShareCard);
+})();
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────────
 const BOUNDARY_DATA = __BOUNDARY__;
