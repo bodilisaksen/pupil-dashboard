@@ -138,6 +138,15 @@ a{color:inherit}
 /* ── Footer ── */
 footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
 
+/* ── Chip context ── */
+.chip-ctx{font-size:9px;color:inherit;opacity:.65;margin-top:5px;line-height:1.35;font-style:italic;font-weight:400}
+
+/* ── Context strip ── */
+.ctx-strip{border-radius:10px;padding:12px 14px;margin-bottom:18px;background:#F5EEF8;border:1px solid #D8BEF5}
+.ctx-item{font-size:13px;line-height:1.6;color:#3D1060;padding:4px 0}
+.ctx-item+.ctx-item{border-top:1px solid #E9D5F5;margin-top:4px;padding-top:6px}
+.ctx-item strong{color:var(--text)}
+
 /* ── Desktop ── */
 @media(min-width:640px){.wrap{padding:36px 24px}.waffle-svg{max-width:440px}}
 @media(min-width:768px){.cmp-grid{grid-template-columns:repeat(4,1fr)}}
@@ -165,18 +174,19 @@ footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16
     <div class="stat-row">
       <div class="stat-chip chip-a">
         <span class="n" id="hAbsent"></span>
-        <div class="lbl">absent from school<div id="absDelta"></div></div>
+        <div class="lbl">absent from school<div id="absDelta"></div><div id="absCtx" class="chip-ctx"></div></div>
       </div>
       <div class="stat-chip chip-e">
         <span class="n" id="hEhe"></span>
-        <div class="lbl">home educated<div id="eheDelta"></div></div>
+        <div class="lbl">home educated<div id="eheDelta"></div><div id="eheCtx" class="chip-ctx"></div></div>
       </div>
       <div class="stat-chip chip-c">
         <span class="n" id="hCme"></span>
-        <div class="lbl">missing from education<div id="cmeDelta"></div></div>
+        <div class="lbl">missing from education<div id="cmeDelta"></div><div id="cmeCtx" class="chip-ctx"></div></div>
       </div>
     </div>
     <p class="hero-tot" id="heroTot"></p>
+    <div id="ctxStrip"></div>
     <div class="pbar" id="pbar">
       <div class="pseg" id="ps-in"  style="background:var(--inschool)"></div>
       <div class="pseg" id="ps-ab"  style="background:var(--absent)"></div>
@@ -361,6 +371,40 @@ function renderHero(){
   } else cmeDelta.innerHTML='';
 
   document.getElementById('heroTot').innerHTML=`That's <strong>${fc(Math.round(total/1000)*1000)} children</strong> — roughly <strong>1 in ${Math.round(pop/total)}</strong> — not enrolled and in school today.`;
+
+  // ── Classroom context on chips ────────────────────────────────────────────
+  const CLS=27; // avg class size (DfE primary ~26.4, secondary ~22.5)
+  function fmtCls(n){ const c=Math.round(n/CLS); return c>=1000?(Math.round(c/100)/10).toFixed(1)+'k':c.toLocaleString(); }
+  document.getElementById('absCtx').textContent=`fills ~${fmtCls(absentCount)} classrooms`;
+  document.getElementById('eheCtx').textContent=`fills ~${fmtCls(eheCount)} classrooms`;
+  document.getElementById('cmeCtx').textContent=`fills ~${fmtCls(cmeCount)} classrooms`;
+
+  // ── Pre-pandemic perspective strip ────────────────────────────────────────
+  const base1819=RAW.national_abs['201819'];
+  const strip=document.getElementById('ctxStrip');
+  if(base1819&&enrol>0&&N.abs.absence_pct){
+    const baseAbsCount=enrol*base1819.absence_pct/100;
+    const extraAbs=Math.round((absentCount-baseAbsCount)/1000)*1000;
+    const paDiff=(N.abs.pa_pct-base1819.pa_pct);
+    const extraPa=Math.round(enrol*paDiff/100/1000)*1000;
+    let items=[];
+    if(extraAbs>0){
+      items.push(`<div class="ctx-item">To match the pre-pandemic absence rate (2018/19: ${fn(base1819.absence_pct,1)}%), <strong>${fc(extraAbs)} more children</strong> would need to be in school today — that's ${fmtCls(extraAbs)} extra classrooms.</div>`);
+    } else if(extraAbs<0){
+      items.push(`<div class="ctx-item">Absence is <strong>${fc(Math.abs(extraAbs))} lower</strong> than the pre-pandemic (2018/19) level — attendance has improved beyond pre-Covid norms.</div>`);
+    }
+    if(paDiff>0&&extraPa>0){
+      items.push(`<div class="ctx-item">Persistent absence is <strong>${fn(paDiff,1)} percentage points higher</strong> than before the pandemic — an extra <strong>${fc(extraPa)} children</strong> are now missing at least 10% of their schooling compared to 2018/19.</div>`);
+    }
+    if(items.length){
+      strip.innerHTML=`<div class="ctx-strip">${items.join('')}</div>`;
+    } else {
+      strip.innerHTML='';
+    }
+  } else {
+    strip.innerHTML='';
+  }
+
   const inP=(enrol*(1-absPct/100))/pop*100,abP=enrol*absPct/100/pop*100,ehP=eheCount/pop*100,cmP=cmeCount/pop*100;
   document.getElementById('ps-in').style.flex=inP;
   document.getElementById('ps-ab').style.flex=abP;
