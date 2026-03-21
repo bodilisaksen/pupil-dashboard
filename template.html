@@ -56,9 +56,23 @@ a{color:inherit}
 .sec-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .sec-h{font-size:20px;font-weight:700;margin-bottom:14px;line-height:1.25}
 
-/* ── Waffle ── */
+/* ── Classroom comparison ── */
 #waffle-sec{background:var(--bg)}
-.waffle-svg{display:block;width:100%;max-width:380px}
+.classroom-compare{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.classroom-col{flex:1;min-width:180px}
+.classroom-yr-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:.03em}
+.classroom-stats-list{list-style:none;font-size:12px;line-height:1.9;color:var(--muted)}
+.classroom-stats-list li{display:flex;align-items:center;gap:7px}
+.cst-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.croom-divider{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--border);padding-top:56px;flex-shrink:0;line-height:1}
+.croom-callout{background:#F5EEF8;border:1px solid #D8BEF5;border-radius:10px;padding:14px 16px;margin-top:4px;font-size:13px;line-height:1.65;color:#3D1060}
+.croom-callout strong{color:var(--text)}
+/* ── Stat comparison strips ── */
+.gap-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0}
+.gap-card{flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 12px}
+.gap-val{font-size:26px;font-weight:800;line-height:1;margin-bottom:3px}
+.gap-lbl{font-size:11px;color:var(--muted);line-height:1.4}
+.gap-delta{font-size:10px;font-weight:700;margin-top:6px;padding:2px 6px;border-radius:4px;display:inline-block}
 
 /* ── Callouts ── */
 .callout{border-radius:10px;padding:16px;margin-bottom:16px}
@@ -234,53 +248,12 @@ footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16
   </div>
 </section>
 
-<!-- SCALE -->
-<section id="waffle-sec">
+<!-- YOUR AREA (moved up: immediately below hero) -->
+<section id="your-area" style="border-top:1px solid var(--border)">
   <div class="wrap">
-    <div class="sec-lbl">The scale</div>
-    <h2 class="sec-h">For every 100 school-age children in England</h2>
-    <div id="waffle-grid"></div>
-    <p style="font-size:12px;color:var(--muted);margin-top:10px">Each icon = 1 child per 100 of school age</p>
-  </div>
-</section>
-
-<!-- OVER TIME -->
-<section id="trend-sec" style="display:none">
-  <div class="wrap">
-    <div class="sec-lbl">Trends over time · England</div>
-    <h2 class="sec-h">How has absence changed?</h2>
-    <div class="card" style="margin-bottom:16px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Overall absence rate &amp; persistent absence rate (%)</div>
-      <div class="trend-wrap" style="height:160px"><canvas id="absTrendChart"></canvas></div>
-    </div>
-    <p style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:16px">&#9432; Pre-pandemic baseline (2018/19): 4.9% overall absence, 13.1% persistent absence. 2020/21 excluded as schools were partially closed (not comparable).</p>
-    <div class="card">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Absence breakdown by type (% of sessions)</div>
-      <div class="trend-wrap" style="height:160px"><canvas id="absTypeChart"></canvas></div>
-    </div>
-  </div>
-</section>
-
-<!-- WHY -->
-<section id="why" style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div class="wrap">
-    <div class="sec-lbl">National picture · England</div>
-    <h2 class="sec-h">Why are children not in school?</h2>
-    <div class="tabbar">
-      <button class="tbtn on" data-tab="abs">Absence reasons</button>
-      <button class="tbtn" data-tab="ehe">Home education (EHE)</button>
-      <button class="tbtn" data-tab="cme">Missing from education</button>
-    </div>
-    <div id="whyPanel"></div>
-  </div>
-</section>
-
-<!-- YOUR AREA -->
-<section id="your-area">
-  <div class="wrap">
-    <div class="sec-lbl">Local breakdown</div>
+    <div class="sec-lbl">Your area</div>
     <h2 class="sec-h">How does your area compare?</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Select a local authority to see how it compares against the England average for each metric.</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Select a local authority to compare it directly with the national figures above — and unlock local sharing.</p>
     <div class="sel-wrap">
       <select class="la-sel" id="laSelect">
         <option value="">— Select a local authority —</option>
@@ -293,12 +266,54 @@ footer{background:var(--card);border-top:1px solid var(--border);padding:20px 16
   </div>
 </section>
 
+<!-- SCALE -->
+<section id="waffle-sec">
+  <div class="wrap">
+    <div class="sec-lbl">The scale</div>
+    <h2 class="sec-h">Before and after: in a class of 30</h2>
+    <div id="classroom-grid"></div>
+  </div>
+</section>
+
+<!-- OVER TIME -->
+<section id="trend-sec">
+  <div class="wrap">
+    <div class="sec-lbl">Trends over time · England</div>
+    <h2 class="sec-h">Absence has not recovered since the pandemic</h2>
+    <p style="font-size:13px;line-height:1.65;color:var(--muted);margin-bottom:16px">Overall absence rose sharply after COVID and has not returned to pre-pandemic levels. Persistent absence — missing 10% or more of school — remains almost five percentage points above where it was in 2018/19.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Absence rate &amp; persistent absence rate (%)</div>
+      <div class="trend-wrap" style="height:170px"><canvas id="absTrendChart"></canvas></div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:16px">&#9432; Pre-pandemic baseline (2018/19): 4.9% overall absence, 13.1% persistent absence. 2019/20 and 2020/21 excluded — schools were partially or fully closed and data is not comparable.</p>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">What's driving absence? — sessions missed by reason (%)</div>
+      <div class="trend-wrap" style="height:170px"><canvas id="absTypeChart"></canvas></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px">Illness is consistently the single largest category, accounting for over half of all absence sessions. Unauthorised absences — "other unauthorised" and holidays — make up a further quarter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why" style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="wrap">
+    <div class="sec-lbl">National picture · England</div>
+    <h2 class="sec-h">What's behind the numbers?</h2>
+    <div class="tabbar">
+      <button class="tbtn on" data-tab="abs">Absence reasons</button>
+      <button class="tbtn" data-tab="ehe">Home education (EHE)</button>
+      <button class="tbtn" data-tab="cme">Missing from education</button>
+    </div>
+    <div id="whyPanel"></div>
+  </div>
+</section>
+
 <!-- MAP -->
 <section id="map-sec">
   <div class="wrap">
     <div class="sec-lbl">Geographic variation</div>
     <h2 class="sec-h">How does this vary across England?</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Tap or click a local authority to highlight it and see its figures above</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Tap or click a local authority to select it — its detailed comparison will appear in the "Your area" section above</p>
     <div class="mpills" id="mpills">
       <button class="mpill on" data-m="not_in_school" data-c="#7B3F9E">Not in school</button>
       <button class="mpill" data-m="absence_pct"   data-c="#D97706">Absence rate</button>
@@ -472,20 +487,91 @@ function renderHero(){
   ].map(x=>`<div class="pli"><div class="pld" style="background:${x.c}"></div><span>${x.t}</span></div>`).join('');
 }
 
-// ── WAFFLE ───────────────────────────────────────────────────────────────────────
-function renderWaffle(){
+// ── CLASSROOM COMPARISON ──────────────────────────────────────────────────────────
+function renderClassroom(){
   const y=ST.year,N=nat(y),enrol=totalEnrol(y);
-  const absPct=N.abs.absence_pct||0,eheCount=N.ehe.ehe_count||0,cmeCount=N.cme.cme_count||0;
-  const pop=enrol+eheCount+cmeCount,ehP=eheCount/pop*100,cmP=cmeCount/pop*100,enP=enrol/pop*100;
-  const abP=enP*absPct/100,inP=enP-abP;
-  const cats=[{n:Math.round(inP),c:'#059669',l:'in school'},{n:Math.round(abP),c:'#D97706',l:'absent'},{n:Math.round(ehP),c:'#2563EB',l:'home educated'},{n:Math.round(cmP),c:'#991B1B',l:'missing from education'}];
-  let tot=cats.reduce((s,c)=>s+c.n,0); cats[0].n+=100-tot;
-  const COLS=10,CW=18,CH=22,GAP=3,VW=COLS*(CW+GAP)-GAP,VH=COLS*(CH+GAP)-GAP;
-  let colors=[]; cats.forEach(c=>{ for(let i=0;i<c.n;i++) colors.push(c.c); });
-  let uses=''; colors.forEach((col,idx)=>{ const cx=idx%COLS*(CW+GAP),cy=Math.floor(idx/COLS)*(CH+GAP); uses+=`<use href="#P" x="${cx}" y="${cy}" width="${CW}" height="${CH}" fill="${col}"/>`; });
-  const leg=cats.filter(c=>c.n>0).map(c=>`<div class="pli"><div class="pld" style="background:${c.c}"></div><span><strong>${c.n}</strong> ${c.l}</span></div>`).join('');
-  document.getElementById('waffle-grid').innerHTML=
-    `<svg class="waffle-svg" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="P" viewBox="0 0 10 13"><circle cx="5" cy="3" r="2.6"/><path d="M0.5,12.5 C0.5,7.5 9.5,7.5 9.5,12.5 Z"/></symbol></defs>${uses}</svg><div class="pleg" style="margin-top:12px">${leg}</div>`;
+  const absPct=N.abs.absence_pct||0,paPct=N.abs.pa_pct||0;
+  const eheCount=N.ehe.ehe_count||0;
+  const base=RAW.national_abs['201819']||{};
+  const baseAbsPct=base.absence_pct||4.9,basePaPct=base.pa_pct||13.1;
+
+  const N_CLASS=30;
+  function buildGrid(absPct,paPct,idSuffix){
+    const absentToday=Math.max(0,Math.round(N_CLASS*absPct/100));
+    const paTotal=Math.round(N_CLASS*paPct/100);
+    // Order: absent today (amber), PA-but-in-school (light amber), fully present (green)
+    const paInSchool=Math.max(0,paTotal-absentToday);
+    const cols=[];
+    for(let i=0;i<absentToday;i++) cols.push('#D97706');
+    for(let i=0;i<paInSchool;i++) cols.push('#FCD34D');
+    while(cols.length<N_CLASS) cols.push('#059669');
+    const COLS=6,W=13,H=16,GAP=4;
+    const VW=COLS*(W+GAP)-GAP,VH=Math.ceil(N_CLASS/COLS)*(H+GAP)-GAP;
+    const sym=`P${idSuffix}`;
+    let uses='';
+    cols.forEach((col,idx)=>{
+      const cx=(idx%COLS)*(W+GAP),cy=Math.floor(idx/COLS)*(H+GAP);
+      uses+=`<use href="#${sym}" x="${cx}" y="${cy}" width="${W}" height="${H}" fill="${col}"/>`;
+    });
+    return {
+      svg:`<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:200px;display:block;margin-bottom:10px"><defs><symbol id="${sym}" viewBox="0 0 10 13"><circle cx="5" cy="3" r="2.6"/><path d="M0.5,12.5 C0.5,7.5 9.5,7.5 9.5,12.5 Z"/></symbol></defs>${uses}</svg>`,
+      absentToday, paTotal, paInSchool
+    };
+  }
+
+  const pre=buildGrid(baseAbsPct,basePaPct,'pre');
+  const now=buildGrid(absPct,paPct,'now');
+
+  // Best vs worst LA for absence (computed)
+  const laAbsVals=Object.entries(RAW.las).map(([n,la])=>({n,v:la.years[y]?.absence_pct??null})).filter(d=>d.v!=null).sort((a,b)=>a.v-b.v);
+  const bestLA=laAbsVals[0],worstLA=laAbsVals[laAbsVals.length-1];
+  const ratio=worstLA&&bestLA?(worstLA.v/bestLA.v).toFixed(1):null;
+
+  // EHE equivalent LA (find LA whose enrolments ≈ eheCount)
+  const laSizes=Object.entries(RAW.las).map(([n,la])=>({n,e:la.years[y]?.enrolments||0})).filter(d=>d.e>0).sort((a,b)=>Math.abs(a.e-eheCount)-Math.abs(b.e-eheCount));
+  const eheEquivLA=laSizes[0];
+
+  // Extra PA vs pre-pandemic
+  const extraPa=enrol>0?Math.round(enrol*(paPct-basePaPct)/100/1000)*1000:0;
+
+  const el=document.getElementById('classroom-grid');
+  if(!el) return;
+
+  el.innerHTML=`
+    <div class="classroom-compare">
+      <div class="classroom-col">
+        <div class="classroom-yr-badge" style="background:#F3F4F6;color:#6B6B65">2018/19 · before the pandemic</div>
+        ${pre.svg}
+        <ul class="classroom-stats-list">
+          <li><span class="cst-dot" style="background:#059669"></span> ${N_CLASS-pre.absentToday} in school today</li>
+          <li><span class="cst-dot" style="background:#D97706"></span> ${pre.absentToday} absent today</li>
+          <li><span class="cst-dot" style="background:#FCD34D"></span> ${pre.paTotal} persistently absent this year</li>
+        </ul>
+      </div>
+      <div class="croom-divider">→</div>
+      <div class="classroom-col">
+        <div class="classroom-yr-badge" style="background:var(--accent);color:#fff">${YR_LBL[y]} · today</div>
+        ${now.svg}
+        <ul class="classroom-stats-list">
+          <li><span class="cst-dot" style="background:#059669"></span> ${N_CLASS-now.absentToday} in school today</li>
+          <li><span class="cst-dot" style="background:#D97706"></span> ${now.absentToday} absent today</li>
+          <li><span class="cst-dot" style="background:#FCD34D"></span> ${now.paTotal} persistently absent this year</li>
+        </ul>
+      </div>
+    </div>
+    <div class="croom-callout">
+      <strong>${now.paTotal} children in this classroom</strong> will miss at least 10% of school this year — the equivalent of 4 weeks or more. That's up from ${pre.paTotal} before the pandemic.
+      ${extraPa>0?`Nationally, <strong>${fc(extraPa)} more children</strong> are now persistently absent than before COVID — an extra ${fc(Math.round(extraPa/N_CLASS))} classrooms of children at risk of falling behind.`:''}
+    </div>
+    ${ratio&&bestLA&&worstLA?`<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+      <div class="sec-lbl" style="margin-bottom:10px">The gap across England</div>
+      <p style="font-size:13px;line-height:1.65;color:var(--muted)">Children in <strong style="color:var(--text)">${worstLA.n}</strong> are <strong style="color:var(--text)">${ratio}× more likely</strong> to be absent than children in <strong style="color:var(--text)">${bestLA.n}</strong> — an absence rate of <strong style="color:#D97706">${fn(worstLA.v,1)}%</strong> vs <strong style="color:#059669">${fn(bestLA.v,1)}%</strong>. Where a child lives shapes how much school they get.</p>
+    </div>`:''}
+    ${eheEquivLA?`<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <div class="sec-lbl" style="margin-bottom:10px">Home education in context</div>
+      <p style="font-size:13px;line-height:1.65;color:var(--muted)">England now has <strong style="color:var(--text)">${fc(eheCount)} children</strong> being educated at home — more children than attend <strong style="color:var(--text)">every school in ${eheEquivLA.n}</strong> combined (${Math.round(eheEquivLA.e).toLocaleString()} enrolled pupils). This figure has risen ${Math.round((eheCount-(RAW.national_ehe['202223']?.ehe_count||eheCount))/Math.max(1,RAW.national_ehe['202223']?.ehe_count||1)*100)}% since 2022/23.</p>
+    </div>`:''}
+  `;
 }
 
 // ── TRENDS ───────────────────────────────────────────────────────────────────────
@@ -508,14 +594,22 @@ function renderTrends(){
     data:{
       labels:HIST_LABELS,
       datasets:[
-        {label:'Overall absence',data:HIST_ABS,borderColor:'#D97706',backgroundColor:'#D9770615',fill:true,borderWidth:2,pointRadius:3,tension:.3,spanGaps:true},
-        {label:'Persistent absence',data:HIST_PA,borderColor:'#DC2626',backgroundColor:'transparent',fill:false,borderWidth:2,pointRadius:3,tension:.3,spanGaps:true,borderDash:[4,3]}
+        {label:'Overall absence %',data:HIST_ABS,borderColor:'#D97706',backgroundColor:'#D9770618',fill:true,borderWidth:2.5,pointRadius:4,tension:.3,spanGaps:true},
+        {label:'Persistent absence %',data:HIST_PA,borderColor:'#DC2626',backgroundColor:'transparent',fill:false,borderWidth:2,pointRadius:3,tension:.3,spanGaps:true,borderDash:[5,4]}
       ]
     },
     options:{
       responsive:true,maintainAspectRatio:false,
       plugins:{
-        legend:{display:true,labels:{font:{size:11},boxWidth:20}}
+        legend:{display:true,labels:{font:{size:11},boxWidth:20}},
+        annotation:{
+          annotations:{
+            prePandemic:{
+              type:'line',xMin:0,xMax:0,borderColor:'#059669',borderWidth:2,borderDash:[4,3],
+              label:{content:'Pre-pandemic baseline',enabled:true,position:'start',font:{size:10},color:'#059669',backgroundColor:'transparent'}
+            }
+          }
+        }
       },
       scales:{
         x:{grid:{display:false},ticks:{font:{size:11}}},
@@ -574,49 +668,96 @@ function reasonBars(items,caption,color){
 }
 
 function renderWhyPanel(){
-  const y=ST.year,N=nat(y);
+  const y=ST.year,N=nat(y),enrol=totalEnrol(y);
   const panel=document.getElementById('whyPanel');
+
   if(ST.tab==='abs'){
-    const absTotal=N.abs.absence_pct;
+    const absTotal=N.abs.absence_pct,paPct=N.abs.pa_pct;
     const rKeys=[{k:'r_illness',l:'Illness'},{k:'r_other_unauth',l:'Other unauthorised'},{k:'r_holiday_unauth',l:'Holiday (unauthorised)'},{k:'r_other_auth',l:'Other authorised'},{k:'r_appt',l:'Medical appointment'},{k:'r_late',l:'Arriving late (unauthorised)'},{k:'r_excluded',l:'Exclusion'},{k:'r_religious',l:'Religious observance'}];
     const map=N.absR;
     const items=rKeys.map(r=>({l:r.l,v:map[r.k]||0,pct:absTotal>0?(map[r.k]||0)/absTotal*100:0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
-    panel.innerHTML=renderPA()+reasonBars(items,`Breakdown of the ${fn(absTotal,1)}% overall absence rate — share of sessions missed`,`#D97706`);
+
+    // Illness trend: compare 2022/23 to current
+    const illnessBase=RAW.national_abs_reasons['202223']?.r_illness;
+    const illnessNow=map.r_illness;
+    const illnessChange=illnessBase&&illnessNow?Math.round((illnessNow-illnessBase)/illnessBase*100):null;
+
+    // Best vs worst LA for persistent absence
+    const laPaVals=Object.entries(RAW.las).map(([n,la])=>({n,v:la.years[y]?.pa_pct??null})).filter(d=>d.v!=null).sort((a,b)=>a.v-b.v);
+    const bestPaLA=laPaVals[0],worstPaLA=laPaVals[laPaVals.length-1];
+
+    const illnessCallout=illnessChange!=null?`<div class="callout" style="background:#FEF3C7;border:1.5px solid #FDE68A;margin-bottom:16px">
+      <div class="ct" style="color:#92400E">Illness accounts for ${fn(items.find(r=>r.l==='Illness')?.pct,0)||'50'}% of all absence</div>
+      <div class="cs" style="color:#78350F">Illness sessions have ${illnessChange>0?`risen ${illnessChange}%`:`fallen ${Math.abs(illnessChange)}%`} since 2022/23. This category includes long-term illness, mental health difficulties, and school refusal — making it the single hardest driver to reduce.</div>
+    </div>`:'';
+
+    const paGapCallout=worstPaLA&&bestPaLA?`<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+      <div class="sec-lbl" style="margin-bottom:8px">Persistent absence: the postcode lottery</div>
+      <p style="font-size:13px;line-height:1.65;color:var(--muted)">In <strong style="color:var(--text)">${worstPaLA.n}</strong>, <strong style="color:#DC2626">${fn(worstPaLA.v,1)}%</strong> of children are persistently absent — nearly <strong style="color:var(--text)">${(worstPaLA.v/bestPaLA.v).toFixed(1)}×</strong> the rate in <strong style="color:var(--text)">${bestPaLA.n}</strong> (${fn(bestPaLA.v,1)}%). The chance of a child missing significant chunks of school is strongly shaped by where they live.</p>
+    </div>`:'';
+
+    panel.innerHTML=renderPA()+illnessCallout+reasonBars(items,`Breakdown of the ${fn(absTotal,1)}% overall absence rate — share of sessions missed`,`#D97706`)+paGapCallout;
+
   } else if(ST.tab==='ehe'){
     const reasons=RAW.ehe_reasons_nat;
     const tot=Object.values(reasons).reduce((s,v)=>s+(v||0),0);
     const items=Object.entries(reasons).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).map(([l,v])=>({l,v,pct:tot>0?v/tot*100:0}));
     const eheCount=N.ehe.ehe_count,eheRate=N.ehe.ehe_rate;
+    const eheBase=RAW.national_ehe['202223']?.ehe_count;
+    const eheGrowth=eheBase?Math.round((eheCount-eheBase)/eheBase*100):null;
     const YRS=['202223','202324','202425'];
     const natCts=YRS.map(y2=>RAW.national_ehe[y2]?.ehe_count||null);
+
+    // Fastest-growing LAs (compare 2022/23 to current)
+    const eheGrowthLAs=Object.entries(RAW.las).map(([n,la])=>{
+      const base=la.years['202223']?.ehe_count,curr=la.years[y]?.ehe_count;
+      if(!base||!curr||base<10) return null;
+      return {n,pct:Math.round((curr-base)/base*100),curr};
+    }).filter(Boolean).sort((a,b)=>b.pct-a.pct).slice(0,4);
+
     panel.innerHTML=`
       <div class="callout callout-ehe" style="margin-bottom:16px">
-        <div class="ct" style="color:var(--ehe)">${fc(eheCount)} children home educated in England</div>
-        <div class="cs" style="color:#1e3a5f">Rate: <strong>${fn(eheRate,1)} per 100</strong> school-age children</div>
+        <div class="ct" style="color:var(--ehe)">${eheGrowth?`Up ${eheGrowth}% since 2022/23`:''} — ${fc(eheCount)} children now home educated in England</div>
+        <div class="cs" style="color:#1e3a5f">That is <strong>${fn(eheRate,1)} per 100</strong> school-age children. Home education has grown faster than any change in the school-age population itself — this is a deliberate choice by families, not a demographic shift.</div>
       </div>
-      <div class="card" style="margin-bottom:20px">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Home education trend (per 100 school-age children)</div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">England: children home educated</div>
         <div class="trend-wrap"><canvas id="eheTrend"></canvas></div>
       </div>
-      ${reasonBars(items,'Why families chose home education (% of cases where reason known)','#2563EB')}`;
+      ${eheGrowthLAs.length?`<div style="margin-bottom:16px">
+        <div class="sec-lbl" style="margin-bottom:8px">Fastest-growing local authorities (since 2022/23)</div>
+        <div class="rlist">${eheGrowthLAs.map(la=>`<div><div class="rh"><span class="rn">${la.n}</span><span class="rv" style="color:#2563EB">+${la.pct}%</span></div><div class="btrk"><div class="bfil" style="width:${Math.min(100,la.pct/eheGrowthLAs[0].pct*100).toFixed(0)}%;background:#2563EB"></div></div></div>`).join('')}</div>
+      </div>`:''}
+      ${reasonBars(items,'Why families chose home education — % of cases where reason known','#2563EB')}`;
     setTimeout(()=>{
       const ctx=document.getElementById('eheTrend'); if(!ctx) return;
       if(charts.eheTrend) charts.eheTrend.destroy();
-      const ds=[];
-      ds.push({label:'England',data:natCts,borderColor:'#94A3B8',borderWidth:1.5,borderDash:[5,4],pointRadius:2.5,tension:.3,fill:false,spanGaps:true});
-      charts.eheTrend=new Chart(ctx,{type:'line',data:{labels:['2022/23','2023/24','2024/25'],datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false,labels:{font:{size:11},boxWidth:20}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#F1F0EC'},ticks:{font:{size:11}}}}}});
+      charts.eheTrend=new Chart(ctx,{type:'line',data:{labels:['2022/23','2023/24','2024/25'],datasets:[{label:'Children home educated',data:natCts,borderColor:'#2563EB',backgroundColor:'#2563EB15',fill:true,borderWidth:2,pointRadius:3,tension:.3,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#F1F0EC'},ticks:{font:{size:11},callback:v=>Math.round(v/1000)+'k'}}}}});
     },0);
+
   } else {
     const reasons=RAW.cme_reasons_nat;
     const tot=Object.values(reasons).reduce((s,v)=>s+(v||0),0);
     const items=Object.entries(reasons).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).map(([l,v])=>({l,v,pct:tot>0?v/tot*100:0}));
     const cmeCount=N.cme.cme_count,cmeRate=N.cme.cme_rate;
+    const cmeBase=RAW.national_cme['202223']?.cme_count;
+    const cmeGrowth=cmeBase?Math.round((cmeCount-cmeBase)/cmeBase*100):null;
+    const oneIn=cmeRate>0?Math.round(100/cmeRate):null;
+
+    // Worst LAs for CME
+    const cmeLAs=Object.entries(RAW.las).map(([n,la])=>({n,v:la.years[y]?.cme_rate??null})).filter(d=>d.v!=null&&d.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
+
     panel.innerHTML=`
       <div class="callout callout-cme" style="margin-bottom:16px">
-        <div class="ct" style="color:var(--cme)">${fc(cmeCount)} children missing from education in England</div>
-        <div class="cs" style="color:#7F1D1D">Rate: <strong>${fn(cmeRate,1)} per 100</strong> · Not enrolled in any school; their whereabouts may be unknown to their local authority</div>
+        <div class="ct" style="color:var(--cme)">${fc(cmeCount)} children are completely off the radar</div>
+        <div class="cs" style="color:#7F1D1D">These children are not enrolled in any school. Their local authority may not know where they are, who is responsible for them, or what is happening to them. ${oneIn?`That is 1 in every ${oneIn} school-age children in England.`:''} ${cmeGrowth?`This figure has risen ${cmeGrowth}% since 2022/23.`:''}</div>
       </div>
-      ${reasonBars(items,'Last known reason for being out of education (% of CME cases)','#991B1B')}`;
+      ${cmeLAs.length?`<div style="margin-bottom:20px">
+        <div class="sec-lbl" style="margin-bottom:8px">Where the rate is highest</div>
+        <div class="rlist">${cmeLAs.map(la=>`<div><div class="rh"><span class="rn">${la.n}</span><span class="rv" style="color:#991B1B">${fn(la.v,1)}/100</span></div><div class="btrk"><div class="bfil" style="width:${Math.min(100,la.v/cmeLAs[0].v*100).toFixed(0)}%;background:#991B1B"></div></div></div>`).join('')}</div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px">In the worst-affected areas, more than 1 in 20 school-age children are missing from education entirely.</p>
+      </div>`:''}
+      ${reasonBars(items,'Last known reason for being out of education — % of CME cases','#991B1B')}`;
   }
 }
 
@@ -742,10 +883,11 @@ function renderLACard(){
   const laAbsentCount=yr.enrolments&&yr.absence_pct?Math.round(yr.enrolments*yr.absence_pct/100):null;
   const laEheCount=yr.ehe_count??null;
   const laCmeCount=yr.cme_count??null;
+  const shareBtn=(metric)=>`<button class="chip-share" onclick="openShareModal('${metric}','la')" aria-label="Share ${metric} stat for ${ST.la}" title="Share"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M7 1h4v4M11 1L5.5 6.5M4.5 2H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const laChips=`<div class="stat-row" style="margin-bottom:14px">
-    <div class="stat-chip chip-a"><span class="n">${fc(laAbsentCount)}</span><div class="lbl">absent from school</div></div>
-    <div class="stat-chip chip-e"><span class="n">${fc(laEheCount)}</span><div class="lbl">home educated</div></div>
-    <div class="stat-chip chip-c"><span class="n">${fc(laCmeCount)}</span><div class="lbl">missing from education</div></div>
+    <div class="stat-chip chip-a">${shareBtn('abs')}<span class="n">${fc(laAbsentCount)}</span><div class="lbl">absent from school</div></div>
+    <div class="stat-chip chip-e">${laEheCount!=null?shareBtn('ehe'):''}<span class="n">${fc(laEheCount)}</span><div class="lbl">home educated</div></div>
+    <div class="stat-chip chip-c">${laCmeCount!=null?shareBtn('cme'):''}<span class="n">${fc(laCmeCount)}</span><div class="lbl">missing from education</div></div>
   </div>`;
   c.innerHTML=`<div class="card">
   <div class="la-summary">
@@ -805,7 +947,7 @@ function renderLeague(){
 
 // ── SYNC & RENDER ALL ────────────────────────────────────────────────────────────
 function syncLA(){ document.getElementById('laSelect').value=ST.la||''; drawMap(); renderLACard(); renderWhyPanel(); renderLeague();}
-function renderAll(){ renderHero(); renderWaffle(); renderTrends(); renderWhyPanel(); renderLACard(); drawMap(); renderLeague();}
+function renderAll(){ renderHero(); renderClassroom(); renderTrends(); renderWhyPanel(); renderLACard(); drawMap(); renderLeague();}
 
 // ── POPULATE LA DROPDOWN ─────────────────────────────────────────────────────────
 document.getElementById('laSelect').innerHTML='<option value="">— Select a local authority —</option>'+
@@ -927,6 +1069,8 @@ function _updateShareModal(){
 
 function openShareModal(metric, defaultScope){
   _shareMetric=metric;
+  // If called from hero chips with no explicit scope, prefer LA view when an LA is selected
+  if(defaultScope===undefined) defaultScope=ST.la?'la':'national';
   _shareScope='national';
   const tabEngland=document.getElementById('tabEngland');
   const tabLA=document.getElementById('tabLA');
